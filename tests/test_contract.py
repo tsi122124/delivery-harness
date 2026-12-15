@@ -79,7 +79,7 @@ def test_same_request_id_different_body_is_refused(store):
 def test_concurrent_duplicates_do_the_work_once(store, monkeypatch):
     calls = []
 
-    async def slow_route(args):
+    async def slow_route(_store, args):
         calls.append(args["request_id"])
         await asyncio.sleep(0.5)  # the second copy arrives while the first is still running
         return {"request_id": args["request_id"], "status": "handled", "served_by_version": "v1", "summary": "ok"}
@@ -98,7 +98,7 @@ def test_concurrent_duplicates_do_the_work_once(store, monkeypatch):
 
 
 def test_crash_frees_the_claim_for_the_retry(store, monkeypatch):
-    async def broken(_args):
+    async def broken(_store, _args):
         raise RuntimeError("app crashed")
 
     monkeypatch.setattr(contract, "route_to_live_version", broken)

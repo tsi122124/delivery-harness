@@ -27,6 +27,28 @@ CREATE TABLE IF NOT EXISTS orders (
     created_at  TEXT NOT NULL,
     updated_at  TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS live_versions (
+    product_id  TEXT PRIMARY KEY,
+    version     TEXT NOT NULL,
+    policy      TEXT NOT NULL,
+    order_id    TEXT NOT NULL,
+    updated_at  TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS ledger (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    product_id  TEXT NOT NULL,
+    order_id    TEXT NOT NULL,
+    stage       TEXT NOT NULL,
+    harness     TEXT NOT NULL,
+    model       TEXT NOT NULL,
+    tokens      INTEGER NOT NULL DEFAULT 0,
+    cost_usd    REAL NOT NULL DEFAULT 0,
+    seconds     REAL NOT NULL,
+    outcome     TEXT NOT NULL,
+    commit_sha  TEXT NOT NULL DEFAULT '',
+    note        TEXT NOT NULL DEFAULT '',
+    at          TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS deliveries (
     request_id  TEXT PRIMARY KEY,
     body_hash   TEXT NOT NULL,
@@ -91,7 +113,15 @@ class Store:
             row = self._conn.execute("SELECT * FROM orders WHERE order_id = ?", (order_id,)).fetchone()
         return self._order_dict(row) if row else None
 
-    def update_order(self, order_id: str, *, state: str, stage: str, note: str, release: dict[str, Any] | None = None) -> None:
+    def orders_for_product(self, product_id: str) -> list[dict[str, Any]]:
+        with self._lock:
+            rows = self._conn.execute(
+                "SELECT * FROM orders WHERE product_id = ? ORDER BY created_at", (product_id,)
+            ).fetchall()
+        return [self._order_dict(row) for row in rows]
+
+    def update_order(self, order_id: str, *, state: str, stage: str, note: str, release: str | None = None) -> None:
+        """Move an order to a new state. release is the live version string, such as "1.0.0"."""
         with self._lock, self._conn:
             self._conn.execute(
                 "UPDATE orders SET state = ?, stage = ?, note = ?, release = COALESCE(?, release), updated_at = ? WHERE order_id = ?",
@@ -104,6 +134,43 @@ class Store:
         order["args"] = json.loads(order["args"])
         order["release"] = json.loads(order["release"]) if order["release"] else None
         return order
+
+    # --- ledger -------------------------------------------------------------
+
+    def add_ledger_row(self, *, product_id: str, order_id: str, stage: str, seconds: float, outcome: str,
+                       harness: str = "tsion-harness", model: str = "none", tokens: int = 0,
+                       cost_usd: float = 0.0, commit_sha: str = "", note: str = "") -> None:
+        """Record one stage run: what ran, on which harness and model, what it cost and how it ended."""
+        with self._lock, self._conn:
+            self._conn.execute(
+                "INSERT INTO ledger (product_id, order_id, stage, harness, model, tokens, cost_usd, seconds, outcome, "
+                "commit_sha, note, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (product_id, order_id, stage, harness, model, tokens, cost_usd, round(seconds, 3), outcome,
+                 commit_sha, note, _now()),
+            )
+
+    def ledger_rows(self, product_id: str) -> list[dict[str, Any]]:
+        with self._lock:
+            rows = self._conn.execute("SELECT * FROM ledger WHERE product_id = ? ORDER BY id", (product_id,)).fetchall()
+        return [dict(row) for row in rows]
+
+    # --- live versions ----------------------------------------------------
+
+    def set_live(self, product_id: str, version: str, policy: str, order_id: str) -> None:
+        """Point the product's traffic at a version. One atomic write, so every delivery
+        sees either the old version or the new one, never something in between."""
+        with self._lock, self._conn:
+            self._conn.execute(
+                "INSERT INTO live_versions (product_id, version, policy, order_id, updated_at) VALUES (?, ?, ?, ?, ?) "
+                "ON CONFLICT(product_id) DO UPDATE SET version = excluded.version, policy = excluded.policy, "
+                "order_id = excluded.order_id, updated_at = excluded.updated_at",
+                (product_id, version, policy, order_id, _now()),
+            )
+
+    def get_live(self, product_id: str) -> dict[str, Any] | None:
+        with self._lock:
+            row = self._conn.execute("SELECT * FROM live_versions WHERE product_id = ?", (product_id,)).fetchone()
+        return dict(row) if row else None
 
     # --- deliveries -----------------------------------------------------
 
