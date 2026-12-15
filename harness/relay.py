@@ -12,45 +12,35 @@ import logging
 from datetime import datetime, timezone
 from typing import Any
 
-import httpx
 from mcp.client.session import ClientSession
-from mcp.client.streamable_http import streamable_http_client
 
 from harness import contract
 from harness.config import DB_PATH, LOG_DIR, load_env
 from harness.contract import ContractError
+from harness.mcp_util import open_session, tool_output
+from harness.pipeline import Pipeline
 from harness.store import Store
 
 POLL_WAIT_S = 20
 DEFAULT_DEADLINE_S = 60.0
 REPLY_MARGIN_S = 2.0
 RECONNECT_DELAY_S = 5.0
-SECRET_FIELDS = {"factory_token", "app_token", "token", "secret", "authorization", "relay_key", "key"}
+SECRET_FIELDS = {"token", "secret", "authorization", "relay_key", "key"}
+SECRET_SUFFIXES = ("_token", "_secret")
 
 log = logging.getLogger("relay")
 
 
-class RelayError(Exception):
-    """The relay answered a call with an error."""
-
-
 def redact(value: Any) -> Any:
-    """Copy a payload with every secret field masked, so logs never hold tokens."""
+    """Copy a payload with every secret field masked, so logs never hold tokens or secrets."""
     if isinstance(value, dict):
-        return {k: "***" if k.lower() in SECRET_FIELDS or k.lower().endswith("_token") else redact(v) for k, v in value.items()}
+        return {
+            k: "***" if k.lower() in SECRET_FIELDS or k.lower().endswith(SECRET_SUFFIXES) else redact(v)
+            for k, v in value.items()
+        }
     if isinstance(value, list):
         return [redact(v) for v in value]
     return value
-
-
-def tool_output(result: Any) -> dict[str, Any]:
-    """Read a relay tool's JSON answer from an MCP CallToolResult."""
-    if result.is_error:
-        raise RelayError(" ".join(getattr(block, "text", "") for block in result.content))
-    if result.structured_content is not None:
-        return result.structured_content
-    text = "".join(getattr(block, "text", "") for block in result.content)
-    return json.loads(text) if text else {}
 
 
 def seconds_left(deadline: Any) -> float:
@@ -69,6 +59,7 @@ def seconds_left(deadline: Any) -> float:
 class RelayWorker:
     def __init__(self, store: Store, url: str, key: str) -> None:
         self.store = store
+        self.pipeline = Pipeline(store)
         self.url = url
         self.key = key
         self.in_flight: set[str] = set()
@@ -84,7 +75,10 @@ class RelayWorker:
         if tool == "describe":
             return contract.describe(args)
         if tool == "submit_order":
-            return contract.submit_order(self.store, args)
+            output = contract.submit_order(self.store, args)
+            # Answer first (10 s limit), then build in the background.
+            self.pipeline.start(args["order_id"])
+            return output
         if tool == "order_status":
             return contract.order_status(self.store, args)
         if tool == "deliver":
@@ -140,15 +134,11 @@ class RelayWorker:
                 tasks.create_task(self.handle(session, item))
 
     async def run_forever(self) -> None:
-        timeout = httpx.Timeout(10.0, read=POLL_WAIT_S + 20)
         while True:
             try:
-                async with httpx.AsyncClient(headers={"Authorization": f"Bearer {self.key}"}, timeout=timeout) as http:
-                    async with streamable_http_client(self.url, http_client=http) as streams:
-                        async with ClientSession(streams[0], streams[1]) as session:
-                            await session.initialize()
-                            log.info("connected to the relay")
-                            await self.serve(session)
+                async with open_session(self.url, self.key, read_timeout_s=POLL_WAIT_S + 20) as session:
+                    log.info("connected to the relay")
+                    await self.serve(session)
             except Exception:
                 log.exception("relay connection lost, reconnecting in %.0f s", RECONNECT_DELAY_S)
                 self.record("disconnected")

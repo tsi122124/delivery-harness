@@ -90,14 +90,26 @@ def delivery_fingerprint(args: dict[str, Any]) -> str:
     return hashlib.sha256(json.dumps(stable, sort_keys=True).encode()).hexdigest()
 
 
-async def route_to_live_version(args: dict[str, Any]) -> dict[str, Any]:
-    """Pass the delivery to the product's live version. No version is deployed yet, so it
-    is answered honestly as rejected rather than pretending it was handled."""
+async def route_to_live_version(store: Store, args: dict[str, Any]) -> dict[str, Any]:
+    """Pass the delivery to the product's live version, read at the moment it arrives.
+
+    The live pointer is read once, so a delivery that arrives during a switch is served
+    entirely by one version. The app logic is not built yet, so a delivery is answered
+    honestly as rejected rather than pretending it was handled.
+    """
+    live = store.get_live(args["product_id"])
+    if live is None:
+        return {
+            "request_id": args["request_id"],
+            "status": "rejected",
+            "served_by_version": "none",
+            "summary": f"No live version of product {args['product_id']} is deployed yet.",
+        }
     return {
         "request_id": args["request_id"],
         "status": "rejected",
-        "served_by_version": "none",
-        "summary": f"No live version of product {args.get('product_id')} is deployed yet.",
+        "served_by_version": live["version"],
+        "summary": f"Version {live['version']} cannot handle {args['kind']} deliveries yet.",
     }
 
 
@@ -125,7 +137,7 @@ async def deliver(store: Store, args: dict[str, Any], deadline_s: float) -> dict
         await asyncio.sleep(BUSY_POLL_SECONDS)
 
     try:
-        result = await route_to_live_version(args)
+        result = await route_to_live_version(store, args)
     except BaseException:
         # Free the claim on a crash or a cancellation (a dropped relay connection), so
         # Sim Hours' retry can do the work. Money calls carry their own stable

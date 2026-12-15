@@ -1,0 +1,7 @@
+[
+  "What are the exact rules the software must follow in your area, including any numbers, limits or time windows?",
+  "What are the exceptions to those rules, and which cases should always go to a person instead of the software?",
+  "What should the software never do without a person approving it first?",
+  "When the software replies to a customer, what should the reply say, how should it be signed, and what tone should it use?",
+  "Which systems or tools does the software use for your work, and what errors or quirks should it expect from them?"
+]
