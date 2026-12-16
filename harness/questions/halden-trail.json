@@ -1,0 +1,33 @@
+{
+  "rosa": [
+    "Which tickets must always go to your team instead of being decided by the software?",
+    "What counts as success for the software, and how many routine tickets should close without a person?"
+  ],
+  "tomas": [
+    "Should refunds go back to the original payment method?",
+    "A few refunds went out twice this month. How do we make sure a repeat refund never happens?",
+    "Is the 8 dollar label fee taken once per return, and when is it free?",
+    "Can a refund ever be more than what the customer paid, less what was already refunded?",
+    "Which refunds or credits need your approval, and does exactly 250 dollars need it?"
+  ],
+  "ivy": [
+    "How long is the return window for a full refund, and is the day of delivery day 0?",
+    "Can a final-sale item be returned?",
+    "How is an incomplete return handled?",
+    "Is there a deduction when a return is incomplete, with a part missing?",
+    "What does a gift recipient get when they return a gift?",
+    "What does a customer need to give us so we can identify their order?",
+    "How are defective items handled, and does it matter if they were worn?",
+    "How is a single part of a kit refunded?",
+    "How should replies to customers read?"
+  ],
+  "sam": [
+    "Is the software allowed to use live payments, or test mode only?",
+    "Should every money call carry an idempotency key?",
+    "Can the same decision be delivered to the software twice?",
+    "How do decisions reach the software, and can a duplicate decision arrive?",
+    "Which channel do approval requests go to?",
+    "How do the team chat tools expect the approvals channel name to be written?",
+    "What should the software do when the help desk returns 503?"
+  ]
+}

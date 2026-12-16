@@ -4,7 +4,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 ENV_FILE = ROOT / ".env"
-DB_PATH = ROOT / "harness.db"
+# One folder per Sim Hours run (its database and product files). Runs reuse order ids,
+# request ids and product ids, so sharing one database would mix two runs' state.
+RUNS_DIR = ROOT / "workdir" / "runs"
 LOG_DIR = ROOT / "logs"
 
 

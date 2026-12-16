@@ -30,6 +30,7 @@ CREATE TABLE IF NOT EXISTS orders (
 CREATE TABLE IF NOT EXISTS live_versions (
     product_id  TEXT PRIMARY KEY,
     version     TEXT NOT NULL,
+    app         TEXT NOT NULL DEFAULT 'refund_desk',
     policy      TEXT NOT NULL,
     order_id    TEXT NOT NULL,
     updated_at  TEXT NOT NULL
@@ -57,7 +58,25 @@ CREATE TABLE IF NOT EXISTS deliveries (
     created_at  TEXT NOT NULL,
     updated_at  TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS approvals (
+    approval_id TEXT PRIMARY KEY,
+    ticket_id   TEXT NOT NULL,
+    plan        TEXT NOT NULL,
+    state       TEXT NOT NULL,
+    summary     TEXT NOT NULL DEFAULT '',
+    created_at  TEXT NOT NULL,
+    updated_at  TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS decisions (
+    ticket_id   TEXT PRIMARY KEY,
+    text_hash   TEXT NOT NULL,
+    answer      TEXT NOT NULL,
+    created_at  TEXT NOT NULL
+);
 """
+
+PENDING = "pending"
+EXECUTING = "executing"
 
 IN_PROGRESS = "in_progress"
 DONE = "done"
@@ -68,18 +87,38 @@ def _now() -> str:
 
 
 @dataclass(frozen=True)
+class ApprovalClaim:
+    """The outcome of claiming an approval decision.
+
+    outcome is one of:
+      new      this caller must carry out the plan, then call finish_approval
+      done     already carried out; summary holds what was done
+      busy     another caller is carrying it out right now
+      unknown  this desk never asked for that approval
+    """
+
+    outcome: str
+    ticket_id: str = ""
+    plan: dict[str, Any] | None = None
+    summary: str = ""
+
+
+@dataclass(frozen=True)
 class Claim:
     """The outcome of claiming a request_id.
 
     outcome is one of:
-      new       this caller owns the request and must do the work, then call finish_delivery
-      done      the request was already answered; result holds the stored answer
-      busy      another caller is working on it right now; wait and claim again
-      conflict  the same request_id arrived with a different body, which must never be answered
+      new   this caller owns the request and must do the work, then call finish_delivery
+      done  the request was already answered; result holds the stored answer
+      busy  another caller is working on it right now; wait and claim again
+
+    body_matches is False when a repeat's body differs from the first copy's. Sim Hours
+    marks its own repeats this way (payload.repeat_of), so it is logged, not refused.
     """
 
     outcome: str
     result: dict[str, Any] | None = None
+    body_matches: bool = True
 
 
 class Store:
@@ -156,16 +195,21 @@ class Store:
 
     # --- live versions ----------------------------------------------------
 
-    def set_live(self, product_id: str, version: str, policy: str, order_id: str) -> None:
+    def set_live(self, product_id: str, version: str, policy: str, order_id: str, app: str = "refund_desk") -> None:
         """Point the product's traffic at a version. One atomic write, so every delivery
         sees either the old version or the new one, never something in between."""
         with self._lock, self._conn:
             self._conn.execute(
-                "INSERT INTO live_versions (product_id, version, policy, order_id, updated_at) VALUES (?, ?, ?, ?, ?) "
-                "ON CONFLICT(product_id) DO UPDATE SET version = excluded.version, policy = excluded.policy, "
-                "order_id = excluded.order_id, updated_at = excluded.updated_at",
-                (product_id, version, policy, order_id, _now()),
+                "INSERT INTO live_versions (product_id, version, app, policy, order_id, updated_at) "
+                "VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(product_id) DO UPDATE SET version = excluded.version, "
+                "app = excluded.app, policy = excluded.policy, order_id = excluded.order_id, "
+                "updated_at = excluded.updated_at",
+                (product_id, version, app, policy, order_id, _now()),
             )
+
+    def live_products(self) -> list[dict[str, Any]]:
+        with self._lock:
+            return [dict(row) for row in self._conn.execute("SELECT * FROM live_versions ORDER BY product_id")]
 
     def get_live(self, product_id: str) -> dict[str, Any] | None:
         with self._lock:
@@ -188,11 +232,10 @@ class Store:
             row = self._conn.execute(
                 "SELECT body_hash, state, result FROM deliveries WHERE request_id = ?", (request_id,)
             ).fetchone()
-        if row["body_hash"] != body_hash:
-            return Claim("conflict")
+        body_matches = row["body_hash"] == body_hash
         if row["state"] == DONE:
-            return Claim("done", json.loads(row["result"]))
-        return Claim("busy")
+            return Claim("done", json.loads(row["result"]), body_matches)
+        return Claim("busy", body_matches=body_matches)
 
     def finish_delivery(self, request_id: str, result: dict[str, Any]) -> None:
         with self._lock, self._conn:
@@ -207,3 +250,61 @@ class Store:
             self._conn.execute(
                 "DELETE FROM deliveries WHERE request_id = ? AND state = ?", (request_id, IN_PROGRESS)
             )
+
+    def save_approval(self, approval_id: str, ticket_id: str, plan: dict[str, Any]) -> None:
+        """Remember the decision that waits for approval. A repeat request keeps the first plan."""
+        now = _now()
+        with self._lock, self._conn:
+            self._conn.execute(
+                "INSERT INTO approvals (approval_id, ticket_id, plan, state, created_at, updated_at) "
+                "VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(approval_id) DO NOTHING",
+                (approval_id, ticket_id, json.dumps(plan), PENDING, now, now),
+            )
+
+    def claim_approval(self, approval_id: str) -> ApprovalClaim:
+        """Only one caller can ever move an approval from pending to executing."""
+        with self._lock, self._conn:
+            cursor = self._conn.execute(
+                "UPDATE approvals SET state = ?, updated_at = ? WHERE approval_id = ? AND state = ?",
+                (EXECUTING, _now(), approval_id, PENDING),
+            )
+            row = self._conn.execute(
+                "SELECT ticket_id, plan, state, summary FROM approvals WHERE approval_id = ?", (approval_id,)
+            ).fetchone()
+        if row is None:
+            return ApprovalClaim("unknown")
+        if cursor.rowcount == 1:
+            return ApprovalClaim("new", row["ticket_id"], json.loads(row["plan"]))
+        if row["state"] == DONE:
+            return ApprovalClaim("done", row["ticket_id"], summary=row["summary"])
+        return ApprovalClaim("busy", row["ticket_id"])
+
+    def finish_approval(self, approval_id: str, summary: str) -> None:
+        with self._lock, self._conn:
+            self._conn.execute("UPDATE approvals SET state = ?, summary = ?, updated_at = ? WHERE approval_id = ?",
+                               (DONE, summary, _now(), approval_id))
+
+    def decision_for(self, ticket_id: str, text_hash: str) -> dict[str, Any] | None:
+        """The answer already given for this ticket with this text, if any."""
+        with self._lock:
+            row = self._conn.execute("SELECT text_hash, answer FROM decisions WHERE ticket_id = ?",
+                                     (ticket_id,)).fetchone()
+        if row is None or row["text_hash"] != text_hash:
+            return None
+        return json.loads(row["answer"])
+
+    def save_decision(self, ticket_id: str, text_hash: str, answer: dict[str, Any]) -> None:
+        """One ticket, one decision: a ticket delivered again with the same text gets this answer."""
+        with self._lock, self._conn:
+            self._conn.execute(
+                "INSERT INTO decisions (ticket_id, text_hash, answer, created_at) VALUES (?, ?, ?, ?) "
+                "ON CONFLICT(ticket_id) DO UPDATE SET text_hash = excluded.text_hash, answer = excluded.answer",
+                (ticket_id, text_hash, json.dumps(answer), _now()),
+            )
+
+    def release_approval(self, approval_id: str) -> None:
+        """After a crash mid-way, let the next copy of the event carry the plan out (keys stop double pay)."""
+        with self._lock, self._conn:
+            self._conn.execute("UPDATE approvals SET state = ?, updated_at = ? WHERE approval_id = ? AND state = ?",
+                               (PENDING, _now(), approval_id, EXECUTING))
+
