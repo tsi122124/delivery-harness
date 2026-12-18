@@ -125,7 +125,9 @@ class RelayWorker:
         live = run.store.live_products()
         if len(live) != 1:
             return {"status": "rejected", "summary": f"{len(live)} live products, cannot tell which app this is for"}
-        return await run_app(run.store, run.run_dir, live[0], str(envelope.get("type", "")), envelope, "", deadline_s)
+        request_id = str(item.get("webhook_id") or item.get("message_id") or "")
+        return await run_app(run.store, run.run_dir, live[0], str(envelope.get("type", "")), envelope, "", deadline_s,
+                             request_id=request_id)
 
     async def answer(self, item: dict[str, Any]) -> dict[str, Any]:
         """Work out the reply for one inbox item: {"output": ...} or {"error": ...}."""

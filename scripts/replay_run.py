@@ -12,6 +12,7 @@ import json
 import re
 import sys
 import tempfile
+import time
 from collections import defaultdict
 from pathlib import Path
 
@@ -19,8 +20,10 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from harness.errors import ToolCallError  # noqa: E402
+from harness.guard import Attribution, GuardedWorld  # noqa: E402
 from harness.store import Store  # noqa: E402
-from refund_desk.app import Desk, is_transient, serve  # noqa: E402
+from harness.guard import is_transient  # noqa: E402
+from refund_desk.app import Desk, serve  # noqa: E402
 from refund_desk.policy import V1, V2  # noqa: E402
 from refund_desk.services import Services  # noqa: E402
 
@@ -90,7 +93,8 @@ def money_moved(world: ReplayWorld) -> list[tuple[str, object]]:
 
 def main(run_dir: Path) -> int:
     reads, refusals, money_before = recorded(run_dir)
-    tools = [tool["name"] for tool in json.loads(next((run_dir / "products").glob("*/tools.json")).read_text("utf-8"))]
+    tool_list = json.loads(next((run_dir / "products").glob("*/tools.json")).read_text("utf-8"))
+    tools = [tool["name"] for tool in tool_list]
     store_rows = Store(run_dir / "harness.db")._conn.execute("SELECT request_id, result FROM deliveries").fetchall()
     rows = {request_id: json.loads(result) for request_id, result in store_rows if result is not None}
     # First deliveries, then the same tickets delivered again two virtual days later.
@@ -108,7 +112,11 @@ def main(run_dir: Path) -> int:
             policy = V1 if before.get("served_by_version") == "1.0.0" else V2
             world = ReplayWorld(reads, refusals)
             # One store per ticket, shared by its first and its repeated delivery, as in the live harness.
-            desk = Desk(Store(Path(scratch) / f"{ticket_id}.db"), Services(world, tools, Path(scratch) / "calls.jsonl"),
+            # The same guard as live traffic: schema checks, repeat-safe writes, attribution.
+            who = Attribution(request_id, before.get("served_by_version", ""), ticket_id)
+            calls_log = Path(scratch) / "world-calls.jsonl"
+            guarded = GuardedWorld(world, tool_list, calls_log, who, time.monotonic() + 60)
+            desk = Desk(Store(Path(scratch) / f"{ticket_id}.db"), Services(guarded, tools, Path(scratch) / "calls.jsonl"),
                         policy, deadline_s=60)
             after = asyncio.run(serve(desk, "ticket.created", {"ticket_id": ticket_id},
                                       ticket["ticket"]["created_at"]))

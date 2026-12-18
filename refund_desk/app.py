@@ -18,6 +18,7 @@ from datetime import datetime
 from typing import Any
 
 from harness.errors import ToolCallError
+from harness.guard import is_transient  # one definition of an outage, shared with the guard
 from harness.store import Store
 from refund_desk.engine import Decision, ReturnedItem, Ticket, decide
 from refund_desk.facts import MessageFacts, kept, mentioned, read_message
@@ -28,7 +29,6 @@ from refund_desk.services import (APPROVAL_CHANNEL, OrderRecord, Services, Servi
 log = logging.getLogger("refund_desk")
 
 SIGNATURE = "Halden Trail Support"
-TRANSIENT_SIGNS = ("503", "502", "504", "unavailable", "timeout", "timed out", "temporar", "try again", "overloaded")
 RETRY_DELAYS_S = (1.0, 2.0, 4.0, 8.0)  # then the last delay again, until the deadline is near
 # Time kept back from the deadline so the rest of the work and the answer still go out in time.
 ANSWER_MARGIN_S = 10.0
@@ -36,10 +36,6 @@ ANSWER_MARGIN_S = 10.0
 
 def money(cents: int) -> str:
     return f"${cents / 100:,.2f}"
-
-
-def is_transient(error: Exception) -> bool:
-    return any(sign in str(error).lower() for sign in TRANSIENT_SIGNS)
 
 
 async def with_retry(call, give_up_at: float):
