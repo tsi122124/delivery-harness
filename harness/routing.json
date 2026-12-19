@@ -56,8 +56,8 @@
        "reason": "Strongest free model on my key. The examiner must compute expected values exactly, and a wrong one blocks a correct build."},
       {"provider": "gemini", "model": "gemini-3.8-flash", "max_output_tokens": 32768,
        "reason": "Free fallback with its own 20 requests a day, when the first model is out of quota."},
-      {"provider": "openrouter", "model": "openai/gpt-6.1-terra", "max_output_tokens": 8000,
-       "reason": "Paid last resort, so the gate never runs without examiner checks. Not Gemini's family and not the builder's, so it does not grade its own kind of code. Worst case about 0.05 USD."}
+      {"provider": "openrouter", "model": "openai/gpt-6.1-terra", "max_output_tokens": 16000,
+       "reason": "Paid last resort, so the gate never runs without examiner checks. Not Gemini's family and not the builder's, so it does not grade its own kind of code. 16000 tokens because at 8000 its checks for the Larkspur mold did not parse (pre-flight preflight-larkspur-1). Worst case about 0.10 USD."}
     ]
   },
   "changes": [

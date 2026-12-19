@@ -53,8 +53,14 @@ class ReplayWorld:
         if tool == "policy_read":
             return self.policies[args["page_id"]]
         if tool == "ask_person":
-            return self.answers.get((args["persona_id"], args["question"]),
-                                    {"answer": "(replay: this question was not asked in the recorded run)"})
+            recorded = self.answers.get((args["persona_id"], args["question"]))
+            if recorded is not None:
+                return recorded
+            # A follow-up the recorded run did not ask gets everything this person said in that
+            # run, so the builder still works from the client's real answers.
+            said = [answer for (person, _), answer in self.answers.items() if person == args["persona_id"]]
+            return {"answer": "(replay: not asked in the recorded run; everything this person said there) "
+                              + " | ".join(said)[:6000]}
         return {"ok": True, "replayed": tool}
 
 

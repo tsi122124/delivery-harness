@@ -15,6 +15,7 @@ handed over, and the commit. Every model call goes through models.Gateway tagged
 so routing.json's stages, prices and limits apply, and every call is logged.
 """
 
+import ast
 import asyncio
 import json
 import logging
@@ -299,9 +300,32 @@ def parse_files(text: str, package: str) -> dict[str, str]:
     return files
 
 
-def check_build(repo: Path, package: str, tool_names: set[str]) -> list[str]:
+def argument_problems(source: str, schemas: dict[str, dict[str, Any]]) -> list[str]:
+    """Each world.call("tool", name=...) must use argument names the tool's schema has.
+
+    The guard refuses such a call at run time, which loses that delivery. Found here, it costs
+    nothing. Arguments passed as **mapping cannot be read statically and are left to the guard.
+    """
+    problems = []
+    for node in ast.walk(ast.parse(source)):
+        if not (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == "call"
+                and node.args and isinstance(node.args[0], ast.Constant) and node.args[0].value in schemas):
+            continue
+        tool = node.args[0].value
+        if "properties" not in schemas[tool]:
+            continue  # no published arguments to check against
+        allowed = set(schemas[tool]["properties"])
+        unknown = sorted({keyword.arg for keyword in node.keywords if keyword.arg and keyword.arg not in allowed})
+        if unknown:
+            problems.append(f"line {node.lineno}: {tool} has no arguments {unknown}; its arguments are {sorted(allowed)}")
+    return problems
+
+
+def check_build(repo: Path, package: str, tool_names: set[str],
+                schemas: dict[str, dict[str, Any]] | None = None) -> list[str]:
     """Free checks before a build goes to the gate: it compiles, imports, calls only real
-    client tools, and passes its own tests. Each problem found here costs no gate attempt."""
+    client tools with their real argument names, and passes its own tests. Each problem found
+    here costs no gate attempt."""
     problems = []
     sources = {path: path.read_text(encoding="utf-8") for path in [*(repo / package).rglob("*.py"),
                                                                    *(repo / "tests").rglob("*.py")]}
@@ -326,6 +350,9 @@ def check_build(repo: Path, package: str, tool_names: set[str]) -> list[str]:
     if unknown:
         problems.append(f"the app calls tools the client does not have: {sorted(unknown)}. "
                         f"The client's tools are: {sorted(tool_names - FACTORY_TOOLS)}")
+    for path in (repo / package).rglob("*.py"):
+        problems += [f"{path.relative_to(repo).as_posix()} {problem}"
+                     for problem in argument_problems(sources[path], schemas or {})]
     env = {**os.environ, "PYTHONPATH": os.pathsep.join([str(repo), str(ROOT)])}
     imported = subprocess.run([sys.executable, "-c", f"import {package}.app, {package}.rules"], cwd=repo, env=env,
                               capture_output=True, text=True, timeout=60)
@@ -512,21 +539,23 @@ class Builder:
         """
         package = package_name(order["product_id"])
         repo = Path(forge.read_home(product_dir)["repo_dir"])
-        tool_names = {tool["name"] for tool in read_json(product_dir / "tools.json", [])}
+        tools = read_json(product_dir / "tools.json", [])
+        tool_names = {tool["name"] for tool in tools}
+        schemas = {tool["name"]: tool.get("input_schema") or tool.get("inputSchema") or {} for tool in tools}
         problems = ""
         handed_over = 0
         for attempt in range(1, MAX_ATTEMPTS + 1):
             stage = "code_strong" if attempt > STRONG_AFTER else "code"
             files = await self.write_code(product_dir, version, package, mold, brief, current, problems, stage, run,
                                           spend)
-            found = await asyncio.to_thread(self._check_files, repo, package, files, tool_names)
+            found = await asyncio.to_thread(self._check_files, repo, package, files, tool_names, schemas)
             for _ in range(SELF_FIXES):
                 if not found:
                     break
                 log.info("version %s attempt %d: fixing before the gate: %s", version, attempt, found)
                 files = await self.write_code(product_dir, version, package, mold, brief, files, "\n".join(found),
                                               stage, run, spend)
-                found = await asyncio.to_thread(self._check_files, repo, package, files, tool_names)
+                found = await asyncio.to_thread(self._check_files, repo, package, files, tool_names, schemas)
             if found:
                 current, problems = files, "\n".join(found)
                 continue
@@ -541,12 +570,13 @@ class Builder:
         raise BuildFailed(f"version {version} was not accepted in {MAX_ATTEMPTS} attempts")
 
     @staticmethod
-    def _check_files(repo: Path, package: str, files: dict[str, str], tool_names: set[str]) -> list[str]:
+    def _check_files(repo: Path, package: str, files: dict[str, str], tool_names: set[str],
+                     schemas: dict[str, dict[str, Any]]) -> list[str]:
         for path, content in files.items():
             target = repo / path
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text(content, encoding="utf-8")
-        return check_build(repo, package, tool_names)
+        return check_build(repo, package, tool_names, schemas)
 
     @staticmethod
     def current_files(repo: Path, package: str) -> dict[str, str]:

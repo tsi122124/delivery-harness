@@ -312,10 +312,10 @@ class Pipeline:
                 await self._push(home, build["commit_sha"], row)
             self.store.set_live(order["product_id"], version, policy=str(release), order_id=order["order_id"], app=app)
             if switching:
-                await world.call("report_change_live", order_id=order["order_id"], version=version,
-                                 commit_sha=build["commit_sha"])
+                await self._tell_world(world, "report_change_live", order_id=order["order_id"], version=version,
+                                       commit_sha=build["commit_sha"])
             else:
-                await world.call("mark_build_complete", order_id=order["order_id"], release={
+                await self._tell_world(world, "mark_build_complete", order_id=order["order_id"], release={
                     "product_id": order["product_id"], "version": version, "repo_url": repo_url,
                     "commit_sha": build["commit_sha"], "notes": build.get("notes", f"Version {version}")})
         self.store.update_order(order["order_id"], state="live", stage="live",
@@ -349,6 +349,18 @@ class Pipeline:
                 return forge.read_home(product_dir) or forge.open_local_home(product_dir, run_id)
             row["note"] = f"{home['repo_url']} issue #{issue}"
             return home
+
+    @staticmethod
+    async def _tell_world(world: World, tool: str, **args: Any) -> None:
+        """Report a version live. These two tools take no idempotency key, so if a dropped reply
+        made the world client send one twice, the repeat is refused as already done. That
+        refusal means the first call landed, so it is logged, not turned into a failed order."""
+        try:
+            await world.call(tool, **args)
+        except ToolCallError as error:
+            if "already" not in str(error).lower():
+                raise
+            log.warning("%s was already recorded, a repeat after a dropped reply: %s", tool, error)
 
     @staticmethod
     def _raise_if_stopped(stopped: Path) -> None:

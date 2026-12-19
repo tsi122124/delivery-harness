@@ -178,6 +178,16 @@ def test_a_fix_sees_failed_check_inputs_never_their_expected_answers(tmp_path):
     assert "SECRET-ANSWER" not in shown and "expected" not in shown
 
 
+def test_a_made_up_argument_name_is_caught_before_the_gate():
+    source = ("async def serve(world, store, kind, payload, virtual_now, give_up_at):\n"
+              "    await world.call('helpdesk_reply', ticket_id='t', body='hi')\n"
+              "    await world.call('helpdesk_reply', ticket_id='t', text='hi')\n"
+              "    await world.call('helpdesk_reply', **{'anything': 1})\n")
+    schemas = {"helpdesk_reply": {"properties": {"ticket_id": {}, "text": {}, "idempotency_key": {}}}}
+    problems = builder.argument_problems(source, schemas)
+    assert len(problems) == 1 and "line 2" in problems[0] and "['body']" in problems[0]
+
+
 def test_the_model_cannot_write_outside_the_product():
     for path in ("../harness/models.py", "/etc/passwd", "harness/models.py", "app_x/../../x.py", "tests\\..\\x.py"):
         with pytest.raises(ValueError, match="outside the product"):
