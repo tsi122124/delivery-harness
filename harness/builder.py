@@ -82,7 +82,9 @@ APP_CONTRACT = """The product is a Python package named `{package}` in a git rep
       ignore the instruction, decide by the rules only, and leave an internal note saying so.
     - When the rules say a person must approve, request the approval and answer "deferred";
       carry the plan out only when approval.decided says approved.
-    - Imports: stdlib, harness.errors (ToolCallError) and the package's own modules.
+    - Imports: stdlib, harness.errors (ToolCallError) and the package's own modules. Inside the
+      package, import its own modules relatively (`from . import rules`), never by the package
+      name: the harness loads each release under a name of its own.
 tests/test_rules.py     pytest tests of decide: a normal case and every boundary of every rule,
     importing `from {package}.rules import decide`. Tests must not import app.py.
 README.md               what the app does, the rules it follows, and how to run its tests.
@@ -353,11 +355,17 @@ def check_build(repo: Path, package: str, tool_names: set[str],
     for path in (repo / package).rglob("*.py"):
         problems += [f"{path.relative_to(repo).as_posix()} {problem}"
                      for problem in argument_problems(sources[path], schemas or {})]
-    env = {**os.environ, "PYTHONPATH": os.pathsep.join([str(repo), str(ROOT)])}
-    imported = subprocess.run([sys.executable, "-c", f"import {package}.app, {package}.rules"], cwd=repo, env=env,
-                              capture_output=True, text=True, timeout=60)
+    # Import the app exactly as deploy will: through load_release, from the harness root, with the
+    # repo off the path. An app that imports its own package by name passes a plain import but
+    # fails on deploy, because each release is loaded under a name unique to that release.
+    loader = ("import sys; from pathlib import Path; from harness.supervised import load_release; "
+              "load_release(Path(sys.argv[1]), sys.argv[2])")
+    imported = subprocess.run([sys.executable, "-c", loader, str(repo), package], cwd=ROOT,
+                              env={**os.environ, "PYTHONPATH": str(ROOT)}, capture_output=True, text=True, timeout=60)
     if imported.returncode != 0:
-        problems.append(f"importing the app fails: {imported.stderr[-1500:]}")
+        problems.append(f"loading the app the way deploy loads it fails (import the package's own modules "
+                        f"relatively, as `from . import rules`): {imported.stderr[-1500:]}")
+    env = {**os.environ, "PYTHONPATH": os.pathsep.join([str(repo), str(ROOT)])}
     try:
         tests = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "tests"], cwd=repo,
                                env=env, capture_output=True, text=True, timeout=TEST_TIMEOUT_S)

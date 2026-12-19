@@ -214,6 +214,20 @@ def test_the_free_checks_refuse_factory_tools_and_broken_code(tmp_path):
     assert any("does not compile" in problem for problem in check_build(repo, PACKAGE, set(CLIENT_TOOLS)))
 
 
+def test_an_app_that_deploy_cannot_load_fails_the_free_checks(tmp_path):
+    """Larkspur run 3: `from <package> import rules` passed a plain import and the gate, then
+    failed on deploy, which loads each release under its own name."""
+    repo = tmp_path / "repo"
+    for path, body in parse_files(files_reply(), PACKAGE).items():
+        (repo / path).parent.mkdir(parents=True, exist_ok=True)
+        (repo / path).write_text(body, encoding="utf-8")
+    assert check_build(repo, PACKAGE, set(CLIENT_TOOLS)) == []
+    (repo / PACKAGE / "app.py").write_text(APP.replace("from . import rules", f"from {PACKAGE} import rules"),
+                                           encoding="utf-8")
+    problems = check_build(repo, PACKAGE, set(CLIENT_TOOLS))
+    assert any("the way deploy loads it" in problem for problem in problems)
+
+
 def test_a_rejected_build_carries_its_reason(store, tmp_path):
     product_dir = pipeline.PRODUCTS_DIR / "larkspur-pantry"
     product_dir.mkdir(parents=True)
