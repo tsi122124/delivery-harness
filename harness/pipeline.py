@@ -17,7 +17,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
-from harness import examiner, supervised
+from harness import examiner, forge, supervised
 from harness.config import ROOT
 from harness.apps import NO_APP, app_for_scenario
 from harness.contract import is_real_world
@@ -84,9 +84,10 @@ def plan_questions(product_id: str, people: list[dict[str, Any]], scenario_id: s
 
 
 class Pipeline:
-    def __init__(self, store: Store, products_dir: Path | None = None) -> None:
+    def __init__(self, store: Store, products_dir: Path | None = None, github: forge.Forge | None = None) -> None:
         self.store = store
         self.products_dir = products_dir if products_dir is not None else PRODUCTS_DIR
+        self.github = github  # None keeps a supervised product's repo local
         self._tasks: dict[str, asyncio.Task[None]] = {}
 
     def start(self, order_id: str) -> None:
@@ -142,12 +143,13 @@ class Pipeline:
             (product_dir / "view.json").write_text(json.dumps(view, indent=2), encoding="utf-8")
             await self._save_world_reference(world, product_dir)
             app = app_for_scenario((view.get("scenario") or {}).get("id", ""))
-            if app == NO_APP:
-                await self._supervised_discovery(order, world, product_dir)
-            else:
+            if app != NO_APP:
                 conversation = await self._discover(order, world, view, product_dir)
 
         if app == NO_APP:
+            await self._open_home(order, product_dir, FIRST_VERSION)
+            with self._stage(order, "discovering", "questions", "Asking the coding harness's question rounds"):
+                await self._supervised_discovery(order, world, product_dir)
             await self._release_supervised(order, world, product_dir, FIRST_VERSION)
             return
 
@@ -186,6 +188,7 @@ class Pipeline:
         product_dir = self.products_dir / order["product_id"]
         if supervised.is_supervised(live["app"]):
             self._write_mold(order, product_dir, version, conversation=[], app=live["app"])
+            await self._open_home(order, product_dir, version)
             await self._release_supervised(order, world, product_dir, version)
             return
         policy = f"v{int(live['policy'].lstrip('v')) + 1}"
@@ -239,6 +242,7 @@ class Pipeline:
         """
         give_up_at = time.monotonic() + SUPERVISED_WAIT_S
         path = supervised.build_file(product_dir, version)
+        home = forge.read_home(product_dir)
         attempt = 0
         while True:
             attempt += 1
@@ -255,6 +259,8 @@ class Pipeline:
             try:
                 with self._stage(order, "testing", "gate", f"Gating commit {build['commit_sha'][:12]}") as row:
                     row["commit_sha"] = build["commit_sha"]
+                    if home is not None:
+                        self._check_traceability(home, build, version)
                     await self._run_release_gate(release, build["package"], checks_dir, product_dir / "gates")
                 break
             except RuntimeError as error:
@@ -264,19 +270,79 @@ class Pipeline:
         app = supervised.app_name(build["package"])
         switching = order["kind"] != "new_product"
         stage = "switch" if switching else "deploy"
+        repo_url = (home or {}).get("repo_url") or build.get("repo_url", "")
         with self._stage(order, "deploying", stage, f"Pointing live traffic at version {version}") as row:
             row["commit_sha"] = build["commit_sha"]
             supervised.load_release(release, build["package"])  # health check: the release imports cleanly
+            if home is not None and home.get("repo_url"):
+                await self._push(home, build["commit_sha"], row)
             self.store.set_live(order["product_id"], version, policy=str(release), order_id=order["order_id"], app=app)
             if switching:
                 await world.call("report_change_live", order_id=order["order_id"], version=version,
                                  commit_sha=build["commit_sha"])
             else:
                 await world.call("mark_build_complete", order_id=order["order_id"], release={
-                    "product_id": order["product_id"], "version": version, "repo_url": build.get("repo_url", ""),
+                    "product_id": order["product_id"], "version": version, "repo_url": repo_url,
                     "commit_sha": build["commit_sha"], "notes": build.get("notes", f"Version {version}")})
         self.store.update_order(order["order_id"], state="live", stage="live",
                                 note=f"Version {version} is live", release=version)
+        if home is not None and self.github is not None and home.get("repo_url"):
+            await self._close_issue(order, home, version, build["commit_sha"])
+
+    async def _open_home(self, order: dict[str, Any], product_dir: Path, version: str) -> dict[str, Any]:
+        """The product's repo and this version's issue, made by the harness's bot account.
+
+        If GitHub cannot be reached, the product still gets a local repo, and the ledger says
+        so, because a run that cannot build is worse than a repo that is pushed later.
+        """
+        run_id = order["args"].get("run_id", "")
+        with self._stage(order, "building", "home", f"Opening the product's repo and its issue for {version}") as row:
+            if self.github is None:
+                row["note"] = "no GitHub bot token, the product repo stays local"
+                return forge.open_local_home(product_dir, run_id)
+            client = order["args"].get("client_name") or order["product_id"]
+            try:
+                home = await asyncio.to_thread(self.github.open_home, product_dir, order["product_id"], run_id,
+                                               f"{client}: built by the delivery harness in Sim Hours run {run_id}")
+                kind = "Build" if order["kind"] == "new_product" else "Change to"
+                body = (f"Order `{order['order_id']}` in Sim Hours run `{run_id}`.\n\n"
+                        f"Client's request:\n\n> {(order['args'].get('request_text') or '').strip()[:3000]}")
+                issue = await asyncio.to_thread(self.github.open_issue, product_dir, home, version,
+                                                f"{kind} version {version}", body)
+            except (RuntimeError, OSError, subprocess.CalledProcessError) as error:
+                log.warning("GitHub home for %s failed: %s", order["product_id"], error)
+                row["note"] = f"GitHub unavailable, the product repo stays local: {error}"[:300]
+                return forge.read_home(product_dir) or forge.open_local_home(product_dir, run_id)
+            row["note"] = f"{home['repo_url']} issue #{issue}"
+            return home
+
+    @staticmethod
+    def _check_traceability(home: dict[str, Any], build: dict[str, Any], version: str) -> None:
+        """A release must come from the product's home repo, and every new commit must name its issue and run."""
+        if Path(build["repo"]).resolve() != Path(home["repo_dir"]).resolve():
+            raise RuntimeError(f"build is from {build['repo']}, not the product's repo {home['repo_dir']}")
+        problems = forge.traceability_problems(Path(home["repo_dir"]), build["commit_sha"],
+                                               home["issues"].get(version), home["run_id"])
+        if problems:
+            raise RuntimeError("traceability: " + "; ".join(problems))
+
+    async def _push(self, home: dict[str, Any], sha: str, row: dict[str, Any]) -> None:
+        """Push the release commit before the world is told about it. A failed push does not stop the release:
+        the commit is kept locally and can still be pushed, a lost run cannot be replayed."""
+        try:
+            await asyncio.to_thread(self.github.push, home, sha)
+            row["note"] = f"pushed {sha[:12]} to {home['repo_url']}"
+        except RuntimeError as error:
+            log.error("release commit %s NOT PUSHED: %s", sha[:12], error)
+            row["note"] = f"NOT PUSHED, push {sha[:12]} by hand: {error}"[:300]
+
+    async def _close_issue(self, order: dict[str, Any], home: dict[str, Any], version: str, sha: str) -> None:
+        comment = (f"Live as version {version} at commit {sha}.\n\nSim Hours run `{home['run_id']}`, "
+                   f"order `{order['order_id']}`. Gated on the builder's tests and the examiner's checks.")
+        try:
+            await asyncio.to_thread(self.github.close_issue, home, version, comment)
+        except (RuntimeError, OSError) as error:
+            log.warning("could not close the issue for %s: %s", version, error)
 
     async def _run_release_gate(self, release: Path, package: str, checks_dir: Path | None, gates_dir: Path) -> None:
         """Run the builder's tests and the examiner's checks against one release.

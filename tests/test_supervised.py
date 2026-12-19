@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from harness import contract, examiner, pipeline, supervised
+from harness import contract, examiner, forge, pipeline, supervised
 from harness.pipeline import Pipeline
 from harness.store import Store
 from tests.test_pipeline import FakeWorld
@@ -22,7 +22,7 @@ APP = (
 TEST = "from pkg.rules import decide\n\ndef test_double():\n    assert decide({'n': 2}) == {'double': 4}\n"
 
 
-def commit_product(repo: Path, rules: str) -> str:
+def commit_product(repo: Path, rules: str, message: str = "build") -> str:
     """A tiny product repo: package pkg with rules and app, its own test, and a mold."""
     (repo / "pkg").mkdir(parents=True, exist_ok=True)
     (repo / "tests").mkdir(exist_ok=True)
@@ -35,7 +35,7 @@ def commit_product(repo: Path, rules: str) -> str:
     if not (repo / ".git").exists():
         subprocess.run(["git", "init", "-q", str(repo)], check=True)
     subprocess.run([*git, "add", "-A"], check=True)
-    subprocess.run([*git, "commit", "-q", "-m", "build"], check=True)
+    subprocess.run([*git, "commit", "-q", "-m", message], check=True)
     return subprocess.run([*git, "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
 
 
@@ -75,15 +75,15 @@ async def wait_file(path: Path) -> None:
 
 def test_unknown_client_asks_rounds_then_releases_the_named_commit(store, tmp_path):
     product_dir = pipeline.PRODUCTS_DIR / "larkspur-pantry"
-    repo = tmp_path / "repo"
     world = FakeWorld([{"id": "kim"}], scenario_id="larkspur-pantry")
 
     async def builder():
-        await wait_file(product_dir / "view.json")
+        await wait_file(product_dir / "home.json")
         (product_dir / "questions-1.json").write_text(json.dumps(
             [{"persona_id": "kim", "question": "What is the cutoff?"}]), encoding="utf-8")
         await wait_file(product_dir / "answers-1.json")
-        write_build(product_dir, "1.0.0", repo, commit_product(repo, RULES))
+        repo = Path(forge.read_home(product_dir)["repo_dir"])  # without a bot token the home is local
+        write_build(product_dir, "1.0.0", repo, commit_product(repo, RULES, "feat: build\n\nrun run-1"))
 
     async def run():
         await asyncio.gather(Pipeline(store)._build_new(order_for(store), world), builder())

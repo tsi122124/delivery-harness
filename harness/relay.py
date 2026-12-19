@@ -20,6 +20,7 @@ from mcp.client.session import ClientSession
 from harness import contract
 from harness.config import LOG_DIR, RUNS_DIR, load_env
 from harness.contract import ContractError
+from harness.forge import Forge
 from harness.mcp_util import open_session, tool_output
 from harness.pipeline import Pipeline
 from harness.runtime import app_server, run_app
@@ -98,7 +99,7 @@ class RelayWorker:
             run_dir = RUNS_DIR / key
             run_dir.mkdir(parents=True, exist_ok=True)
             store = Store(run_dir / "harness.db")
-            self.runs[key] = Run(store, Pipeline(store, products_dir=run_dir / "products"), run_dir)
+            self.runs[key] = Run(store, Pipeline(store, products_dir=run_dir / "products", github=Forge.from_env()), run_dir)
         return self.runs[key]
 
     async def call_contract_tool(self, run_id: str | None, tool: str, args: dict[str, Any],
