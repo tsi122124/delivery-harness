@@ -330,6 +330,22 @@ def check_build(repo: Path, package: str, tool_names: set[str]) -> list[str]:
     return problems
 
 
+def failed_check_inputs(product_dir: Path, version: str, gate_output: str) -> str:
+    """The inputs of the examiner's failed checks, never their expected answers.
+
+    With only a check id, a fix is a guess. With the case and the rule it tests, the model can
+    work out from the rule what decide should return. The expected value stays with the
+    examiner, so the gate is still a test the builder did not see the answers to.
+    """
+    checks = read_json(product_dir / "checks" / version / "checks.json", [])
+    failed = [{"id": check["id"], "rules": check["rules"], "input": check["input"]}
+              for check in checks if f"[{check['id']}-" in gate_output]
+    if not failed:
+        return ""
+    return ("THE EXAMINER'S FAILED CASES (input only; work out the right output from the rules they name):\n"
+            + json.dumps(failed, indent=1)[:12000])
+
+
 def read_json(path: Path, default: Any) -> Any:
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else default
 
@@ -460,7 +476,7 @@ class Builder:
         gates = product_dir / "gates"
         outputs = [f"{path.name}:\n{path.read_text(encoding='utf-8')[-3000:]}"
                    for path in sorted(gates.glob(f"{version}-try-{attempt}-*.txt"))] if gates.exists() else []
-        return "\n\n".join([reason[:3000], *outputs])
+        return "\n\n".join([reason[:3000], *outputs, failed_check_inputs(product_dir, version, reason)])
 
     async def write_code(self, product_dir: Path, version: str, package: str, mold: dict[str, Any],
                          brief: dict[str, str], current: dict[str, str], problems: str, stage: str, run: str,

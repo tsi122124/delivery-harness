@@ -11,7 +11,7 @@
     "paid_cap_usd": 3.0,
     "weekly_reset_utc": "Mon 00:00",
     "stop_at_usd": 2.0,
-    "per_run_max_usd": 0.25,
+    "per_run_max_usd": 0.6,
     "per_call_max_usd": 0.15
   },
   "providers": {
@@ -67,6 +67,9 @@
      "measured_effect": "Before any paid call: OpenRouter reported limit 3, limit_remaining 3, usage 0 (GET /api/v1/key, 2026-12-19)."},
     {"date": "2026-12-19", "change": "Builder stages (questions, mold, code, code_strong) on DeepSeek V4.1 Flash first, GPT 6.1 Terra after it. The free GLM 5.3 model is not used.",
      "reason": "The harness now builds new clients' apps itself. The cheapest model goes first because a refused build is then cheap. The free model was dropped because it refused the first request.",
-     "measured_effect": "Gateway smoke test, 2026-12-19: z-ai/glm-5.3:free failed with HTTP 429 on its first request; deepseek/deepseek-v4.1-flash answered, OpenRouter charged 0.000009533 USD (workdir/model_calls.jsonl, run gateway-smoke)."}
+     "measured_effect": "Gateway smoke test, 2026-12-19: z-ai/glm-5.3:free failed with HTTP 429 on its first request; deepseek/deepseek-v4.1-flash answered, OpenRouter charged 0.000009533 USD (workdir/model_calls.jsonl, run gateway-smoke)."},
+    {"date": "2026-12-19", "change": "DeepSeek routes ask for low reasoning effort and allow 16000 / 48000 / 96000 output tokens (questions / mold / code). Per-run limit raised from 0.25 to 0.60 USD.",
+     "reason": "DeepSeek's hidden reasoning counts as output: at 4000 and 16000 tokens its questions and mold replies were cut off and fell back to Terra. A full build with fixes passed 0.25 USD, so the limit stopped the builder before its stronger model could try.",
+     "measured_effect": "Replay replay-halden-1 (old limits): questions and mold both hit their limits and fell back to Terra (0.016 and 0.038 USD). Replay replay-halden-2 (new limits): DeepSeek wrote the mold (0.011 USD, 77 s) and the app (0.047 USD, 142 s) itself; three builds were refused by examiner checks, and the 0.25 USD limit refused the fourth at 0.19 USD spent (workdir/replay-halden-2.log)."}
   ]
 }

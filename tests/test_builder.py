@@ -167,6 +167,17 @@ def test_a_builder_that_stops_fails_the_order_with_its_reason(store):
     assert not any(tool == "mark_build_complete" for tool, _ in world.calls)
 
 
+def test_a_fix_sees_failed_check_inputs_never_their_expected_answers(tmp_path):
+    checks_dir = tmp_path / "checks" / "1.0.0"
+    checks_dir.mkdir(parents=True)
+    (checks_dir / "checks.json").write_text(json.dumps([
+        {"id": "X1", "rules": ["R1"], "input": {"amount": 101}, "expected": {"action": "SECRET-ANSWER"}},
+        {"id": "X10", "rules": ["R2"], "input": {"amount": 5}, "expected": {"action": "refund"}}]))
+    shown = builder.failed_check_inputs(tmp_path, "1.0.0", "FAILED runner.py::test_examiner_check[X1-R1]")
+    assert '"amount": 101' in shown and "X10" not in shown
+    assert "SECRET-ANSWER" not in shown and "expected" not in shown
+
+
 def test_the_model_cannot_write_outside_the_product():
     for path in ("../harness/models.py", "/etc/passwd", "harness/models.py", "app_x/../../x.py", "tests\\..\\x.py"):
         with pytest.raises(ValueError, match="outside the product"):
