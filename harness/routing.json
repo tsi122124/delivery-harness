@@ -1,34 +1,47 @@
 {
   "policy": [
     "Deterministic code first, free model tiers second, the paid key last. Money decisions never use a model.",
-    "A paid call is refused before it is sent if its worst-case cost would pass stop_at_usd or per_call_max_usd.",
+    "A paid call is refused before it is sent if its worst-case cost would pass stop_at_usd for the budget week, per_run_max_usd for its run, or per_call_max_usd.",
+    "Before a paid call, the provider is asked what is left on the key. If it cannot be asked, the call is refused.",
     "A paid model with no price here is never called (fail closed).",
     "The file workdir/MODELS_OFF stops every model call at once, free or paid.",
-    "Every call, sent or refused, is logged with stage, model, tokens, cost and time."
+    "Every call, sent, refused or failed, is logged with stage, run, model, tokens, cost, where the cost came from, and time."
   ],
   "budget": {
     "paid_cap_usd": 3.0,
-    "stop_at_usd": 2.8,
-    "per_call_max_usd": 0.1
+    "weekly_reset_utc": "Mon 00:00",
+    "stop_at_usd": 2.0,
+    "per_run_max_usd": 0.25,
+    "per_call_max_usd": 0.15
   },
   "providers": {
     "gemini": {"kind": "gemini", "key_env": "GEMINI_API_KEY", "paid": false},
-    "team": {"kind": "openai", "key_env": "TEAM_MODEL_API_KEY", "base_url_env": "TEAM_MODEL_BASE_URL", "paid": true}
+    "openrouter": {"kind": "openai", "key_env": "OPENROUTER_API_KEY", "base_url": "https://openrouter.ai/api/v1",
+                   "key_url": "https://openrouter.ai/api/v1/key", "paid": true}
   },
-  "prices_usd_per_million_tokens": {},
+  "prices_source": "OpenRouter GET /api/v1/models, fetched 2026-12-19. Used for the worst-case check; the booked cost is OpenRouter's usage.cost.",
+  "prices_usd_per_million_tokens": {
+    "z-ai/glm-5.3:free": {"input": 0.0, "output": 0.0},
+    "deepseek/deepseek-v4.1-flash": {"input": 0.05, "output": 0.48},
+    "anthropic/claude-sonnet-5.5": {"input": 2.0, "output": 10.0},
+    "openai/gpt-6.1-terra": {"input": 1.0, "output": 5.0}
+  },
   "stages": {
     "examine": [
       {"provider": "gemini", "model": "gemini-4-hydrogen", "max_output_tokens": 32768,
        "reason": "Strongest free model on my key. The examiner must compute expected values exactly, and a wrong one blocks a correct build."},
       {"provider": "gemini", "model": "gemini-3.8-flash", "max_output_tokens": 32768,
        "reason": "Free fallback with its own 20 requests a day, when the first model is out of quota."},
-      {"provider": "team", "model": "", "max_output_tokens": 8000,
-       "reason": "Paid last resort, so the gate never runs without examiner checks. Model and price to be filled in when the key arrives."}
+      {"provider": "openrouter", "model": "openai/gpt-6.1-terra", "max_output_tokens": 8000,
+       "reason": "Paid last resort, so the gate never runs without examiner checks. Not Gemini's family and not the builder's, so it does not grade its own kind of code. Worst case about 0.05 USD."}
     ]
   },
   "changes": [
     {"date": "2026-12-18", "change": "First routing table: examiner on free Gemini, paid key as last fallback.",
      "reason": "The paid key has a 3 USD limit for the rest of the week. Free tiers cover the examiner's one or two calls per release.",
-     "measured_effect": "Not measured yet."}
+     "measured_effect": "Not measured yet."},
+    {"date": "2026-12-19", "change": "Paid key is OpenRouter. Book OpenRouter's own usage.cost and check the key's limit_remaining before each paid call. Stop at 2.00 USD a week, 0.25 USD a run, 0.15 USD a call. Budget week starts Monday 00:00 UTC.",
+     "reason": "The program team's key allows 3 USD a week and resets Monday 03:00 Addis Ababa time. Week 1's costs were list-price estimates and my guard could not see spend outside it; the provider's own figures fix both. The 1.00 USD left under the cap covers surprises this week.",
+     "measured_effect": "Before any paid call: OpenRouter reported limit 3, limit_remaining 3, usage 0 (GET /api/v1/key, 2026-12-19)."}
   ]
 }
