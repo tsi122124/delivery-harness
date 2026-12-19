@@ -24,7 +24,7 @@ from harness.apps import NO_APP, app_for_scenario
 from harness.contract import is_real_world
 from harness.mcp_util import ToolCallError
 from harness.store import Store
-from harness.world import World, connect
+from harness.world import ResilientWorld, World
 
 log = logging.getLogger("pipeline")
 
@@ -136,11 +136,13 @@ class Pipeline:
             log.info("order %s has no real world (contract check), nothing to build", order_id)
             return
         try:
-            async with connect(world) as client:
-                if order["kind"] == "new_product":
-                    await self._build_new(order, client)
-                else:
-                    await self._ship_change(order, client)
+            # An order lasts many minutes, longer than one connection can be trusted to, so every
+            # world call gets its own session and is retried if the network drops.
+            client = ResilientWorld(world)
+            if order["kind"] == "new_product":
+                await self._build_new(order, client)
+            else:
+                await self._ship_change(order, client)
         except Exception as error:
             log.exception("order %s failed", order_id)
             self.store.update_order(order_id, state="failed", stage="error", note=f"{type(error).__name__}: {error}"[:500])
