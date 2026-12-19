@@ -215,7 +215,11 @@ class RelayWorker:
 
 
 def main() -> None:
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+    # The log also goes to a file, so a failure can be read after the fact without the terminal's
+    # scrollback (logs/ is not committed). No handler logs tokens or secrets.
+    LOG_DIR.mkdir(exist_ok=True)
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+                        handlers=[logging.StreamHandler(), logging.FileHandler(LOG_DIR / "harness.log", encoding="utf-8")])
     env = load_env()
     worker = RelayWorker(env["SIMHOURS_RELAY_URL"], env["SIMHOURS_RELAY_KEY"])
     asyncio.run(worker.run_forever())
