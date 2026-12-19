@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any
 
 from harness import examiner, forge, supervised
+from harness.builder import Builder
 from harness.config import ROOT
 from harness.apps import NO_APP, app_for_scenario
 from harness.contract import is_real_world
@@ -42,6 +43,7 @@ CHANGE_GATES = {
 }
 # A supervised build waits for the coding harness, within the run's real-time build limit.
 SUPERVISED_WAIT_S = 6 * 3600.0
+# Recorded for a build file that does not name its builder (one written by a person-steered harness).
 BUILDER_HARNESS = "claude-code"
 BUILDER_MODEL = "claude-opus-5-5"
 
@@ -84,11 +86,20 @@ def plan_questions(product_id: str, people: list[dict[str, Any]], scenario_id: s
 
 
 class Pipeline:
-    def __init__(self, store: Store, products_dir: Path | None = None, github: forge.Forge | None = None) -> None:
+    def __init__(self, store: Store, products_dir: Path | None = None, github: forge.Forge | None = None,
+                 builder: Builder | None = None) -> None:
         self.store = store
         self.products_dir = products_dir if products_dir is not None else PRODUCTS_DIR
         self.github = github  # None keeps a supervised product's repo local
+        self.builder = builder  # None waits for a coding harness outside the process to write the files
         self._tasks: dict[str, asyncio.Task[None]] = {}
+        self._builder_tasks: set[asyncio.Task[None]] = set()
+
+    def _start_builder(self, work) -> None:
+        """Run the builder beside the pipeline. They meet only through the product folder's files."""
+        task = asyncio.create_task(work)
+        self._builder_tasks.add(task)  # keep a reference until it finishes, or it can be garbage-collected
+        task.add_done_callback(self._builder_tasks.discard)
 
     def start(self, order_id: str) -> None:
         """Run an order's pipeline once. A repeated submit_order never starts a second run."""
@@ -148,6 +159,8 @@ class Pipeline:
 
         if app == NO_APP:
             await self._open_home(order, product_dir, FIRST_VERSION)
+            if self.builder is not None:
+                self._start_builder(self.builder.build_new(order, product_dir, FIRST_VERSION))
             with self._stage(order, "discovering", "questions", "Asking the coding harness's question rounds"):
                 await self._supervised_discovery(order, world, product_dir)
             await self._release_supervised(order, world, product_dir, FIRST_VERSION)
@@ -189,6 +202,8 @@ class Pipeline:
         if supervised.is_supervised(live["app"]):
             self._write_mold(order, product_dir, version, conversation=[], app=live["app"])
             await self._open_home(order, product_dir, version)
+            if self.builder is not None:
+                self._start_builder(self.builder.change(order, product_dir, version))
             await self._release_supervised(order, world, product_dir, version)
             return
         policy = f"v{int(live['policy'].lstrip('v')) + 1}"
@@ -216,12 +231,14 @@ class Pipeline:
         """
         give_up_at = time.monotonic() + SUPERVISED_WAIT_S
         first_build = supervised.build_file(product_dir, FIRST_VERSION)
+        stopped = product_dir / f"builder-stopped-{FIRST_VERSION}.txt"
         asked = 0
         while True:
             found = await supervised.wait_for(
-                lambda: supervised.next_question_round(product_dir) or first_build.exists(),
+                lambda: supervised.next_question_round(product_dir) or first_build.exists() or stopped.exists(),
                 give_up_at, "a question round or the first build")
             if found is True:
+                self._raise_if_stopped(stopped)
                 return
             number, path = found
             planned = [(item["persona_id"], item["question"][:500])
@@ -242,14 +259,19 @@ class Pipeline:
         """
         give_up_at = time.monotonic() + SUPERVISED_WAIT_S
         path = supervised.build_file(product_dir, version)
+        stopped = product_dir / f"builder-stopped-{version}.txt"
         home = forge.read_home(product_dir)
         attempt = 0
         while True:
             attempt += 1
             with self._stage(order, "building", "build", f"Coding harness building version {version}") as row:
-                await supervised.wait_for(path.exists, give_up_at, path.name)
+                await supervised.wait_for(lambda: path.exists() or stopped.exists(), give_up_at, path.name)
+                if not path.exists():
+                    self._raise_if_stopped(stopped)
                 build = supervised.read_build(path)
-                row.update(harness=BUILDER_HARNESS, model=BUILDER_MODEL, commit_sha=build["commit_sha"])
+                row.update(harness=build.get("harness", BUILDER_HARNESS), model=build.get("model", BUILDER_MODEL),
+                           tokens=int(build.get("tokens", 0)), cost_usd=float(build.get("cost_usd", 0.0)),
+                           commit_sha=build["commit_sha"])
             release = supervised.extract_release(build, supervised.release_dir(product_dir, version) / f"try-{attempt}")
             if build.get("mold") and (release / build["mold"]).exists():
                 (product_dir / f"mold-{version}.json").write_text((release / build["mold"]).read_text(encoding="utf-8"),
@@ -262,10 +284,20 @@ class Pipeline:
                     if home is not None:
                         self._check_traceability(home, build, version)
                     await self._run_release_gate(release, build["package"], checks_dir, product_dir / "gates")
+                (product_dir / f"accepted-{version}.json").write_text(
+                    json.dumps({"commit_sha": build["commit_sha"], "attempt": attempt}), encoding="utf-8")
                 break
             except RuntimeError as error:
                 log.warning("build %s attempt %d rejected: %s", version, attempt, error)
-                path.rename(path.with_name(f"build-{version}.rejected-{attempt}.json"))
+                # The reason goes with the rejected build, so the builder can fix the cause. The build
+                # file goes first, and the rejection appears whole, so the builder's next build can
+                # never be deleted or met half-written.
+                path.unlink()
+                rejected = path.with_name(f"build-{version}.rejected-{attempt}.json")
+                partial = rejected.with_name(rejected.name + ".partial")
+                partial.write_text(json.dumps({**build, "rejected_because": str(error)[:4000]}, indent=2),
+                                   encoding="utf-8")
+                os.replace(partial, rejected)
 
         app = supervised.app_name(build["package"])
         switching = order["kind"] != "new_product"
@@ -315,6 +347,13 @@ class Pipeline:
                 return forge.read_home(product_dir) or forge.open_local_home(product_dir, run_id)
             row["note"] = f"{home['repo_url']} issue #{issue}"
             return home
+
+    @staticmethod
+    def _raise_if_stopped(stopped: Path) -> None:
+        """A builder that gave up says why in this file. The order fails with that reason
+        instead of waiting hours for a build that will not come."""
+        if stopped.exists():
+            raise supervised.BuildNotReady(f"the builder stopped: {stopped.read_text(encoding='utf-8')[:400]}")
 
     @staticmethod
     def _check_traceability(home: dict[str, Any], build: dict[str, Any], version: str) -> None:

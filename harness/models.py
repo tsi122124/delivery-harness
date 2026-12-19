@@ -33,7 +33,9 @@ log = logging.getLogger("models")
 ROUTING_FILE = Path(__file__).with_name("routing.json")
 SPEND_LOG = ROOT / "workdir" / "model_calls.jsonl"
 KILL_SWITCH = ROOT / "workdir" / "MODELS_OFF"
-TIMEOUT_S = 240
+# A whole app in one reply can take minutes to stream. A call cut off here is still charged, and
+# is booked at its worst case.
+TIMEOUT_S = 600
 # Rough token estimate for the budget check. Real tokenizers average about 4 characters a token
 # for English; 3 overestimates, which is the safe side for a check made before the call.
 CHARS_PER_TOKEN = 3
@@ -58,6 +60,7 @@ class Route:
     model: str
     max_output_tokens: int
     reason: str
+    extra: tuple[tuple[str, Any], ...] = ()  # request fields for this route only, such as reasoning effort
 
 
 @dataclass(frozen=True)
@@ -112,7 +115,8 @@ class Gateway:
         self._reserved = 0.0
 
     def routes(self, stage: str) -> list[Route]:
-        return [Route(r["provider"], r["model"], int(r["max_output_tokens"]), r["reason"])
+        return [Route(r["provider"], r["model"], int(r["max_output_tokens"]), r["reason"],
+                      tuple(r.get("request", {}).items()))
                 for r in self.routing["stages"].get(stage, [])]
 
     def spent_usd(self, run: str | None = None) -> float:
@@ -259,7 +263,7 @@ class Gateway:
                              {"contents": [{"role": "user", "parts": [{"text": prompt}]}],
                               "generationConfig": config})
         return self.send(f"{self._base_url(provider)}/chat/completions", {"Authorization": f"Bearer {key}"},
-                         {"model": route.model, "max_tokens": route.max_output_tokens,
+                         {**dict(route.extra), "model": route.model, "max_tokens": route.max_output_tokens,
                           "messages": [{"role": "user", "content": prompt}]})
 
     def _read(self, route: Route, response: dict[str, Any]) -> tuple[str, int, int, float | None]:

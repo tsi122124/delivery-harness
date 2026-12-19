@@ -27,6 +27,28 @@
     "openai/gpt-6.1-terra": {"input": 1.0, "output": 5.0}
   },
   "stages": {
+    "questions": [
+      {"provider": "openrouter", "model": "deepseek/deepseek-v4.1-flash", "max_output_tokens": 16000, "request": {"reasoning": {"effort": "low"}},
+       "reason": "Follow-up questions are a short list. The cheapest paid model costs well under a cent here."},
+      {"provider": "openrouter", "model": "openai/gpt-6.1-terra", "max_output_tokens": 4000,
+       "reason": "Fallback from another provider if DeepSeek is down. Worst case about 0.04 USD."}
+    ],
+    "mold": [
+      {"provider": "openrouter", "model": "deepseek/deepseek-v4.1-flash", "max_output_tokens": 48000, "request": {"reasoning": {"effort": "low"}},
+       "reason": "The mold is a JSON spec of the rules. Cheap first; the examiner and the gate catch a wrong rule."},
+      {"provider": "openrouter", "model": "openai/gpt-6.1-terra", "max_output_tokens": 12000,
+       "reason": "Fallback if DeepSeek fails or returns an unusable mold. Worst case about 0.08 USD."}
+    ],
+    "code": [
+      {"provider": "openrouter", "model": "deepseek/deepseek-v4.1-flash", "max_output_tokens": 96000, "request": {"reasoning": {"effort": "low"}},
+       "reason": "The whole app in one reply. About 0.01 to 0.02 USD worst case, so failed attempts are cheap."},
+      {"provider": "openrouter", "model": "openai/gpt-6.1-terra", "max_output_tokens": 16000,
+       "reason": "Fallback if DeepSeek fails or returns no usable files."}
+    ],
+    "code_strong": [
+      {"provider": "openrouter", "model": "openai/gpt-6.1-terra", "max_output_tokens": 16000,
+       "reason": "After two refused builds, a second model family writes the next one. Not Gemini (the examiner) and not DeepSeek (the first builder). Worst case about 0.13 USD, under the 0.15 per-call limit."}
+    ],
     "examine": [
       {"provider": "gemini", "model": "gemini-4-hydrogen", "max_output_tokens": 32768,
        "reason": "Strongest free model on my key. The examiner must compute expected values exactly, and a wrong one blocks a correct build."},
@@ -42,6 +64,9 @@
      "measured_effect": "Not measured yet."},
     {"date": "2026-12-19", "change": "Paid key is OpenRouter. Book OpenRouter's own usage.cost and check the key's limit_remaining before each paid call. Stop at 2.00 USD a week, 0.25 USD a run, 0.15 USD a call. Budget week starts Monday 00:00 UTC.",
      "reason": "The program team's key allows 3 USD a week and resets Monday 03:00 Addis Ababa time. Week 1's costs were list-price estimates and my guard could not see spend outside it; the provider's own figures fix both. The 1.00 USD left under the cap covers surprises this week.",
-     "measured_effect": "Before any paid call: OpenRouter reported limit 3, limit_remaining 3, usage 0 (GET /api/v1/key, 2026-12-19)."}
+     "measured_effect": "Before any paid call: OpenRouter reported limit 3, limit_remaining 3, usage 0 (GET /api/v1/key, 2026-12-19)."},
+    {"date": "2026-12-19", "change": "Builder stages (questions, mold, code, code_strong) on DeepSeek V4.1 Flash first, GPT 6.1 Terra after it. The free GLM 5.3 model is not used.",
+     "reason": "The harness now builds new clients' apps itself. The cheapest model goes first because a refused build is then cheap. The free model was dropped because it refused the first request.",
+     "measured_effect": "Gateway smoke test, 2026-12-19: z-ai/glm-5.3:free failed with HTTP 429 on its first request; deepseek/deepseek-v4.1-flash answered, OpenRouter charged 0.000009533 USD (workdir/model_calls.jsonl, run gateway-smoke)."}
   ]
 }
