@@ -9,6 +9,7 @@ Every stage writes a ledger row and moves the order's state, which order_status 
 import asyncio
 import json
 import logging
+import os
 import subprocess
 import sys
 import time
@@ -16,8 +17,9 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
+from harness import examiner, supervised
 from harness.config import ROOT
-from harness.apps import app_for_scenario
+from harness.apps import NO_APP, app_for_scenario
 from harness.contract import is_real_world
 from harness.mcp_util import ToolCallError
 from harness.store import Store
@@ -38,6 +40,10 @@ CHANGE_GATES = {
     "refund_desk": ("tests/test_engine.py",),
     "ask_refund": ("tests/test_ask_refund.py",),
 }
+# A supervised build waits for the coding harness, within the run's real-time build limit.
+SUPERVISED_WAIT_S = 6 * 3600.0
+BUILDER_HARNESS = "claude-code"
+BUILDER_MODEL = "claude-opus-5-5"
 
 
 def git(*args: str) -> str:
@@ -94,16 +100,22 @@ class Pipeline:
 
     @contextmanager
     def _stage(self, order: dict[str, Any], state: str, stage: str, note: str):
-        """Move the order into a stage and write one ledger row for it, however it ends."""
+        """Move the order into a stage and write one ledger row for it, however it ends.
+
+        The stage body may fill in the row's harness, model and commit_sha, for a stage
+        that another harness ran (a supervised build) or that produced a commit.
+        """
         self.store.update_order(order["order_id"], state=state, stage=stage, note=note)
         started = time.monotonic()
+        row: dict[str, Any] = {}
         outcome = "failed"
         try:
-            yield
+            yield row
             outcome = "passed"
         finally:
+            details = {"note": note, **row}  # a note the stage set itself replaces the default
             self.store.add_ledger_row(product_id=order["product_id"], order_id=order["order_id"], stage=stage,
-                                      seconds=time.monotonic() - started, outcome=outcome, note=note)
+                                      seconds=time.monotonic() - started, outcome=outcome, **details)
 
     async def _run(self, order_id: str) -> None:
         order = self.store.get_order(order_id)
@@ -129,8 +141,15 @@ class Pipeline:
             view = await world.call("view")
             (product_dir / "view.json").write_text(json.dumps(view, indent=2), encoding="utf-8")
             await self._save_world_reference(world, product_dir)
-            conversation = await self._discover(order, world, view, product_dir)
             app = app_for_scenario((view.get("scenario") or {}).get("id", ""))
+            if app == NO_APP:
+                await self._supervised_discovery(order, world, product_dir)
+            else:
+                conversation = await self._discover(order, world, view, product_dir)
+
+        if app == NO_APP:
+            await self._release_supervised(order, world, product_dir, FIRST_VERSION)
+            return
 
         with self._stage(order, "building", "mold", "Writing mold v1 from the order and the answers"):
             self._write_mold(order, product_dir, FIRST_VERSION, conversation, app)
@@ -164,8 +183,12 @@ class Pipeline:
     async def _ship_change(self, order: dict[str, Any], world: World) -> None:
         live = await self._wait_for_live(order["product_id"])
         version = next_version(live["version"])
-        policy = f"v{int(live['policy'].lstrip('v')) + 1}"
         product_dir = self.products_dir / order["product_id"]
+        if supervised.is_supervised(live["app"]):
+            self._write_mold(order, product_dir, version, conversation=[], app=live["app"])
+            await self._release_supervised(order, world, product_dir, version)
+            return
+        policy = f"v{int(live['policy'].lstrip('v')) + 1}"
 
         with self._stage(order, "building", "mold", f"Writing mold for version {version} from the change order"):
             self._write_mold(order, product_dir, version, conversation=[], app=live["app"])
@@ -180,6 +203,123 @@ class Pipeline:
 
         self.store.update_order(order["order_id"], state="live", stage="live",
                                 note=f"Version {version} is live", release=version)
+
+    async def _supervised_discovery(self, order: dict[str, Any], world: World, product_dir: Path) -> None:
+        """Ask the coding harness's question rounds until it hands over the first build.
+
+        Each round is asked in order and answered into answers-<n>.json, so the builder can
+        read the answers before writing the next round. The whole order stays within the
+        question budget, however many rounds there are.
+        """
+        give_up_at = time.monotonic() + SUPERVISED_WAIT_S
+        first_build = supervised.build_file(product_dir, FIRST_VERSION)
+        asked = 0
+        while True:
+            found = await supervised.wait_for(
+                lambda: supervised.next_question_round(product_dir) or first_build.exists(),
+                give_up_at, "a question round or the first build")
+            if found is True:
+                return
+            number, path = found
+            planned = [(item["persona_id"], item["question"][:500])
+                       for item in json.loads(path.read_text(encoding="utf-8"))]
+            allowed = planned[:max(QUESTION_BUDGET - asked, 0)]
+            answers = await self._ask(world, allowed, product_dir)
+            asked += len(allowed)
+            skipped = [{"persona_id": p, "question": q, "answer": "NOT ASKED: question budget used up"}
+                       for p, q in planned[len(allowed):]]
+            (product_dir / f"answers-{number}.json").write_text(json.dumps(answers + skipped, indent=2),
+                                                                encoding="utf-8")
+
+    async def _release_supervised(self, order: dict[str, Any], world: World, product_dir: Path, version: str) -> None:
+        """Wait for the coding harness's build, gate it, release it and switch traffic to it.
+
+        A build that fails its gate is set aside as rejected and the harness waits for the
+        next one, so the builder can fix it while the order stays open.
+        """
+        give_up_at = time.monotonic() + SUPERVISED_WAIT_S
+        path = supervised.build_file(product_dir, version)
+        attempt = 0
+        while True:
+            attempt += 1
+            with self._stage(order, "building", "build", f"Coding harness building version {version}") as row:
+                await supervised.wait_for(path.exists, give_up_at, path.name)
+                build = supervised.read_build(path)
+                row.update(harness=BUILDER_HARNESS, model=BUILDER_MODEL, commit_sha=build["commit_sha"])
+            release = supervised.extract_release(build, supervised.release_dir(product_dir, version) / f"try-{attempt}")
+            if build.get("mold") and (release / build["mold"]).exists():
+                (product_dir / f"mold-{version}.json").write_text((release / build["mold"]).read_text(encoding="utf-8"),
+                                                                 encoding="utf-8")
+            with self._stage(order, "testing", "examine", f"Examiner writing checks for version {version}") as row:
+                checks_dir = await examiner.write_checks(release, build, product_dir / "checks" / version, row)
+            try:
+                with self._stage(order, "testing", "gate", f"Gating commit {build['commit_sha'][:12]}") as row:
+                    row["commit_sha"] = build["commit_sha"]
+                    await self._run_release_gate(release, build["package"], checks_dir, product_dir / "gates")
+                break
+            except RuntimeError as error:
+                log.warning("build %s attempt %d rejected: %s", version, attempt, error)
+                path.rename(path.with_name(f"build-{version}.rejected-{attempt}.json"))
+
+        app = supervised.app_name(build["package"])
+        switching = order["kind"] != "new_product"
+        stage = "switch" if switching else "deploy"
+        with self._stage(order, "deploying", stage, f"Pointing live traffic at version {version}") as row:
+            row["commit_sha"] = build["commit_sha"]
+            supervised.load_release(release, build["package"])  # health check: the release imports cleanly
+            self.store.set_live(order["product_id"], version, policy=str(release), order_id=order["order_id"], app=app)
+            if switching:
+                await world.call("report_change_live", order_id=order["order_id"], version=version,
+                                 commit_sha=build["commit_sha"])
+            else:
+                await world.call("mark_build_complete", order_id=order["order_id"], release={
+                    "product_id": order["product_id"], "version": version, "repo_url": build.get("repo_url", ""),
+                    "commit_sha": build["commit_sha"], "notes": build.get("notes", f"Version {version}")})
+        self.store.update_order(order["order_id"], state="live", stage="live",
+                                note=f"Version {version} is live", release=version)
+
+    async def _run_release_gate(self, release: Path, package: str, checks_dir: Path | None, gates_dir: Path) -> None:
+        """Run the builder's tests and the examiner's checks against one release.
+
+        Examiner checks report only their id and rule on failure (--tb=no), so the builder
+        learns which rule broke, never the examiner's expected answer.
+        """
+        env = {**os.environ, "PYTHONPATH": str(release), "NB_PACKAGE": package}
+        runs = [("builder", [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", str(release / "tests")])]
+        if checks_dir is not None:
+            env["EXAMINER_CHECKS"] = str(checks_dir / "checks.json")
+            runs.append(("examiner", [sys.executable, "-m", "pytest", "-q", "--tb=no", "-rf", "-p", "no:cacheprovider",
+                                      str(Path(__file__).with_name("examiner_runner.py"))]))
+        gates_dir.mkdir(parents=True, exist_ok=True)
+        failures = []
+        for name, command in runs:
+            process = await asyncio.create_subprocess_exec(*command, cwd=release, env=env,
+                                                           stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT)
+            output, _ = await process.communicate()
+            text = output.decode(errors="replace")
+            (gates_dir / f"{release.parent.name}-{release.name}-{name}.txt").write_text(text, encoding="utf-8")
+            if process.returncode != 0:
+                failures.append(f"{name}: {text[-600:]}")
+        if failures:
+            raise RuntimeError("gate failed: " + " | ".join(failures))
+
+    async def _ask(self, world: World, planned: list[tuple[str, str]], product_dir: Path) -> list[dict[str, str]]:
+        """Ask each question once and keep every answer with who gave it."""
+        conversation: list[dict[str, str]] = []
+        log_file = product_dir / "conversations.jsonl"
+        for persona_id, question in planned:
+            try:
+                answer = json.dumps(await world.call("ask_person", persona_id=persona_id, question=question))
+            except ToolCallError as error:
+                # One unanswered question must not stop the build. It is kept, marked, and the mold
+                # falls back to a default for anything it would have covered.
+                log.warning("ask_person %s failed: %s", persona_id, error)
+                answer = f"NO ANSWER: {error}"
+            entry = {"persona_id": persona_id, "question": question, "answer": answer}
+            conversation.append(entry)
+            with log_file.open("a", encoding="utf-8") as handle:
+                handle.write(json.dumps(entry) + "\n")
+        return conversation
 
     async def _save_world_reference(self, world: World, product_dir: Path) -> None:
         """Keep the world's tool list (with schemas) and its policy pages beside the answers.
@@ -203,22 +343,9 @@ class Pipeline:
 
     async def _discover(self, order: dict[str, Any], world: World, view: dict[str, Any], product_dir: Path) -> list[dict[str, str]]:
         """Ask the planned questions and keep every answer with who gave it."""
-        conversation: list[dict[str, str]] = []
-        log_file = product_dir / "conversations.jsonl"
         scenario_id = (view.get("scenario") or {}).get("id", "")
-        for persona_id, question in plan_questions(order["product_id"], view.get("personas", []), scenario_id):
-            try:
-                answer = json.dumps(await world.call("ask_person", persona_id=persona_id, question=question))
-            except ToolCallError as error:
-                # One unanswered question must not stop the build. It is kept, marked, and the mold
-                # falls back to a default for anything it would have covered.
-                log.warning("ask_person %s failed: %s", persona_id, error)
-                answer = f"NO ANSWER: {error}"
-            entry = {"persona_id": persona_id, "question": question, "answer": answer}
-            conversation.append(entry)
-            with log_file.open("a", encoding="utf-8") as handle:
-                handle.write(json.dumps(entry) + "\n")
-        return conversation
+        return await self._ask(world, plan_questions(order["product_id"], view.get("personas", []), scenario_id),
+                               product_dir)
 
     def _write_mold(self, order: dict[str, Any], product_dir: Path, version: str, conversation: list[dict[str, str]],
                     app: str) -> None:

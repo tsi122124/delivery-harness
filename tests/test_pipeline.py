@@ -15,8 +15,9 @@ from harness.world import unwrap
 
 
 class FakeWorld:
-    def __init__(self, people):
+    def __init__(self, people, scenario_id="halden-trail"):
         self.people = people
+        self.scenario_id = scenario_id
         self.calls = []
 
     async def tools(self):
@@ -30,7 +31,7 @@ class FakeWorld:
             return {"page_id": args["page_id"], "text": "R1 ..."}
         if tool == "view":
             # The shape World.call returns after unwrapping, copied from a real run's view.
-            return {"personas": self.people, "scenario": {"instruction_md": "test brief"}}
+            return {"personas": self.people, "scenario": {"id": self.scenario_id, "instruction_md": "test brief"}}
         if tool == "ask_person":
             return {"answer": f"answer from {args['persona_id']}"}
         return {"ok": True}
@@ -205,12 +206,11 @@ def test_change_order_gates_on_the_policy_tests_only(store, monkeypatch):
     asyncio.run(Pipeline(store)._build_new(new_order(store), FakeWorld([])))
     contract.submit_order(store, {"order_id": "chg-1", "kind": "change", "product_id": "halden-trail"})
     asyncio.run(Pipeline(store)._ship_change(store.get_order("chg-1"), FakeWorld([])))
-    # The fake view names no scenario, so no app was chosen and the change runs the full gate.
-    assert gates == [pipeline.FULL_GATE, pipeline.FULL_GATE]
-    store.set_live("halden-trail", "1.1.0", policy="v2", order_id="chg-1", app="refund_desk")
+    assert gates == [pipeline.FULL_GATE, pipeline.CHANGE_GATES["refund_desk"]]
+    store.set_live("halden-trail", "1.1.0", policy="v2", order_id="chg-1", app="ask_refund")
     contract.submit_order(store, {"order_id": "chg-2", "kind": "change", "product_id": "halden-trail"})
     asyncio.run(Pipeline(store)._ship_change(store.get_order("chg-2"), FakeWorld([])))
-    assert gates[-1] == pipeline.CHANGE_GATES["refund_desk"]
+    assert gates[-1] == pipeline.CHANGE_GATES["ask_refund"]
 
 
 def test_discovery_saves_tool_schemas_and_policy_pages(store, tmp_path):

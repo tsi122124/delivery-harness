@@ -58,8 +58,8 @@ def describe(_args: dict[str, Any] | None = None) -> dict[str, Any]:
         "name": HARNESS_NAME,
         "version": HARNESS_VERSION,
         "repo_url": "",
-        "harnesses": [],
-        "models": [],
+        "harnesses": ["claude-code"],
+        "models": ["claude-opus-5-5", "gemini-4-hydrogen"],
     }
 
 
@@ -130,8 +130,11 @@ def change_in_progress(store: Store, product_id: str) -> bool:
     """True while an accepted change order for the product has not gone live or failed.
 
     Orders without a real world (Check contract) are never built, so they never count.
+    Nor does a change still waiting for its coding harness (stage "build"): that takes
+    minutes, and every delivery would lose part of its deadline waiting for it.
     """
     return any(order["kind"] == "change" and order["state"] not in ("live", "failed")
+               and order["stage"] != "build"
                and is_real_world(order["args"].get("world") or {})
                for order in store.orders_for_product(product_id))
 

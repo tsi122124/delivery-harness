@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any
 
 from ask_refund import app as ask_refund
+from harness import supervised
 from harness.apps import NO_APP
 from harness.contract import is_real_world
 from harness.errors import ToolCallError
@@ -92,6 +93,10 @@ async def run_app(store: Store, run_dir: Path, live: dict[str, Any], kind: str, 
         services = Services(guard, [tool["name"] for tool in tools], run_dir / "app-calls.jsonl")
 
         async def handle() -> dict[str, str]:
+            if supervised.is_supervised(live["app"]):
+                # A supervised build's live row keeps its release folder in the policy field.
+                app = supervised.load_release(Path(live["policy"]), supervised.package_of(live["app"]))
+                return await app.serve(guard, store, kind, payload, virtual_now, time.monotonic() + deadline_s)
             if live["app"] == "ask_refund":
                 return await ask_refund.serve(services, store, live["policy"], kind, payload,
                                               time.monotonic() + deadline_s)
