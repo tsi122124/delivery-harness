@@ -1,0 +1,2 @@
+request_id,version,status,state,created_at,updated_at,summary
+schedule-1,1.1.0,handled,done,2026-12-16T07:19:33.883396+00:00,2026-12-16T07:19:35.087270+00:00,daily_summary done: nothing in it moves money

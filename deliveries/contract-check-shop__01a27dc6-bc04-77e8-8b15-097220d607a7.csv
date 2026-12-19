@@ -1,0 +1,4 @@
+request_id,version,status,state,created_at,updated_at,summary
+CK-1,1.0.0,deferred,done,2026-12-16T07:35:59.333958+00:00,2026-12-16T07:36:02.508959+00:00,refund of 10.00 on CKO-1 waits for approval ap_1 in #approvals
+CK-2,1.1.0,deferred,done,2026-12-16T07:36:08.360627+00:00,2026-12-16T07:36:13.831002+00:00,refund of 5.00 on CKO-2 waits for approval ap_2 in #approvals
+schedule-1,1.1.0,handled,done,2026-12-16T07:36:14.324500+00:00,2026-12-16T07:36:15.749597+00:00,daily_summary done: nothing in it moves money

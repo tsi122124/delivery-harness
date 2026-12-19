@@ -1,0 +1,4 @@
+request_id,version,status,state,created_at,updated_at,summary
+CK-1,1.0.0,rejected,done,2026-12-16T06:08:57.181025+00:00,2026-12-16T06:08:57.206687+00:00,Version 1.0.0 cannot handle ticket.created deliveries yet.
+CK-2,1.0.0,rejected,done,2026-12-16T06:09:06.586695+00:00,2026-12-16T06:09:25.729952+00:00,Version 1.0.0 cannot handle ticket.created deliveries yet.
+schedule-1,1.1.0,rejected,done,2026-12-16T06:09:12.423944+00:00,2026-12-16T06:09:30.373974+00:00,Version 1.1.0 cannot handle schedule.daily_summary deliveries yet.

@@ -1,0 +1,10 @@
+{
+  "product_id": "contract-check-shop",
+  "version": "1.1.0",
+  "order_id": "check-change-1",
+  "kind": "change",
+  "client_name": "Contract check shop",
+  "request_text": "From now on, post every refund in #approvals too.",
+  "virtual_now": "2026-01-05T09:02:30Z",
+  "answers": []
+}

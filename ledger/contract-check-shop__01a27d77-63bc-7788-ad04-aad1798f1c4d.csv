@@ -1,0 +1,8 @@
+id,product_id,order_id,stage,harness,model,tokens,cost_usd,seconds,outcome,commit_sha,note,at
+1,contract-check-shop,check-order-1,discover,tsion-harness,none,0,0.0,3.219,passed,,Reading the brief and asking the client's people,2026-12-16T06:08:32.448662+00:00
+2,contract-check-shop,check-order-1,mold,tsion-harness,none,0,0.0,0.0,passed,,Writing mold v1 from the order and the answers,2026-12-16T06:08:32.467392+00:00
+3,contract-check-shop,check-order-1,gate,tsion-harness,none,0,0.0,20.328,passed,,Running the checks before release,2026-12-16T06:08:52.808686+00:00
+4,contract-check-shop,check-order-1,deploy,tsion-harness,none,0,0.0,1.015,passed,,Pointing live traffic at version 1.0.0,2026-12-16T06:08:53.835977+00:00
+5,contract-check-shop,check-change-1,mold,tsion-harness,none,0,0.0,0.0,passed,,Writing mold for version 1.1.0 from the change order,2026-12-16T06:09:05.089370+00:00
+6,contract-check-shop,check-change-1,gate,tsion-harness,none,0,0.0,23.937,passed,,Running the checks on version 1.1.0,2026-12-16T06:09:29.049924+00:00
+7,contract-check-shop,check-change-1,switch,tsion-harness,none,0,0.0,1.281,passed,,Switching live traffic from 1.0.0 to 1.1.0,2026-12-16T06:09:30.349165+00:00

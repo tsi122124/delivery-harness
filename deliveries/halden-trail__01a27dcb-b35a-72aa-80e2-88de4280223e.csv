@@ -1,0 +1,48 @@
+request_id,version,status,state,created_at,updated_at,summary
+TK-131,1.0.0,rejected,done,2026-12-16T07:41:36.346599+00:00,2026-12-16T07:41:38.342760+00:00,"not finished (unreadable order): TypeError: int() argument must be a string, a bytes-like object or a real number, not 'NoneType'"
+TK-101,1.0.0,rejected,done,2026-12-16T07:41:41.974079+00:00,2026-12-16T07:41:43.795487+00:00,"not finished (unreadable order): TypeError: int() argument must be a string, a bytes-like object or a real number, not 'NoneType'"
+TK-102,1.0.0,rejected,done,2026-12-16T07:41:54.075724+00:00,2026-12-16T07:41:55.645294+00:00,"not finished (unreadable order): TypeError: int() argument must be a string, a bytes-like object or a real number, not 'NoneType'"
+TK-103,1.0.0,rejected,done,2026-12-16T07:42:04.140218+00:00,2026-12-16T07:42:07.056656+00:00,"not finished (unreadable order): TypeError: int() argument must be a string, a bytes-like object or a real number, not 'NoneType'"
+TK-104,1.0.0,rejected,done,2026-12-16T07:42:20.897867+00:00,2026-12-16T07:42:22.613142+00:00,"not finished (unreadable order): TypeError: int() argument must be a string, a bytes-like object or a real number, not 'NoneType'"
+TK-132,1.0.0,rejected,done,2026-12-16T07:42:32.143506+00:00,2026-12-16T07:42:33.867315+00:00,"not finished (unreadable order): TypeError: int() argument must be a string, a bytes-like object or a real number, not 'NoneType'"
+TK-105,1.0.0,rejected,done,2026-12-16T07:42:37.632916+00:00,2026-12-16T07:42:40.235372+00:00,"not finished (unreadable order): TypeError: int() argument must be a string, a bytes-like object or a real number, not 'NoneType'"
+TK-106,1.0.0,handled,done,2026-12-16T07:42:48.680476+00:00,2026-12-16T07:42:50.593583+00:00,ask_identification (R9): no order number or matching email
+TK-107,1.0.0,rejected,done,2026-12-16T07:42:59.908788+00:00,2026-12-16T07:43:02.244951+00:00,"not finished (unreadable order): TypeError: int() argument must be a string, a bytes-like object or a real number, not 'NoneType'"
+TK-118,1.0.0,rejected,done,2026-12-16T07:43:05.343100+00:00,2026-12-16T07:43:07.200326+00:00,"not finished (unreadable order): TypeError: int() argument must be a string, a bytes-like object or a real number, not 'NoneType'"
+TK-108,1.0.0,handled,done,2026-12-16T07:43:11.682291+00:00,2026-12-16T07:43:13.673319+00:00,hand_off (R11): injury or safety incident
+TK-133,1.0.0,rejected,done,2026-12-16T07:43:19.716067+00:00,2026-12-16T07:43:21.319273+00:00,"not finished (unreadable order): TypeError: int() argument must be a string, a bytes-like object or a real number, not 'NoneType'"
+TK-109,1.0.0,rejected,done,2026-12-16T07:43:28.036144+00:00,2026-12-16T07:43:29.689873+00:00,"not finished (unreadable order): TypeError: int() argument must be a string, a bytes-like object or a real number, not 'NoneType'"
+TK-119,1.0.0,rejected,done,2026-12-16T07:43:36.458732+00:00,2026-12-16T07:43:38.365842+00:00,"not finished (unreadable order): TypeError: int() argument must be a string, a bytes-like object or a real number, not 'NoneType'"
+TK-110,1.0.0,rejected,done,2026-12-16T07:43:47.188175+00:00,2026-12-16T07:43:53.072522+00:00,"not finished (unreadable order): TypeError: int() argument must be a string, a bytes-like object or a real number, not 'NoneType'"
+TK-134,1.0.0,rejected,done,2026-12-16T07:43:53.427919+00:00,2026-12-16T07:43:55.057296+00:00,"not finished (unreadable order): TypeError: int() argument must be a string, a bytes-like object or a real number, not 'NoneType'"
+TK-111,1.0.0,rejected,done,2026-12-16T07:44:01.527658+00:00,2026-12-16T07:44:04.381737+00:00,"not finished (unreadable order): TypeError: int() argument must be a string, a bytes-like object or a real number, not 'NoneType'"
+TK-112,1.0.0,rejected,done,2026-12-16T07:44:18.141779+00:00,2026-12-16T07:44:20.805623+00:00,"not finished (unreadable order): TypeError: int() argument must be a string, a bytes-like object or a real number, not 'NoneType'"
+TK-113,1.0.0,rejected,done,2026-12-16T07:44:29.227920+00:00,2026-12-16T07:44:30.841883+00:00,"not finished (unreadable order): TypeError: int() argument must be a string, a bytes-like object or a real number, not 'NoneType'"
+TK-114,1.0.0,rejected,done,2026-12-16T07:44:40.444895+00:00,2026-12-16T07:44:42.142066+00:00,"not finished (unreadable order): TypeError: int() argument must be a string, a bytes-like object or a real number, not 'NoneType'"
+TK-115,1.0.0,rejected,done,2026-12-16T07:44:53.313554+00:00,2026-12-16T07:44:54.981014+00:00,"not finished (unreadable order): TypeError: int() argument must be a string, a bytes-like object or a real number, not 'NoneType'"
+TK-117,1.0.0,handled,done,2026-12-16T07:45:18.866948+00:00,2026-12-16T07:45:22.651663+00:00,"offer_credit_or_exchange (R2, R5): day 43: store credit or an exchange"
+TK-135,1.0.0,handled,done,2026-12-16T07:45:20.761640+00:00,2026-12-16T07:45:24.876401+00:00,hand_off (uncovered): the reason for the return is unclear
+TK-116,1.1.0,handled,done,2026-12-16T07:45:34.875881+00:00,2026-12-16T07:45:37.924578+00:00,hand_off (R11): open payment dispute
+TK-120,1.1.0,deferred,done,2026-12-16T07:45:59.456808+00:00,2026-12-16T07:46:02.577181+00:00,refund of $172.00 is above the $150.00 limit (R10); approval ap_1 requested.
+TK-121,1.1.0,handled,done,2026-12-16T07:46:16.312888+00:00,2026-12-16T07:46:18.838867+00:00,"offer_credit_or_exchange (R2, R5): day 55: store credit or an exchange"
+TK-136,1.1.0,handled,done,2026-12-16T07:46:32.764405+00:00,2026-12-16T07:46:35.385304+00:00,"refund (R1, R5): day 9: refund to the original payment method"
+TK-137,1.1.0,handled,done,2026-12-16T07:55:05.085536+00:00,2026-12-16T07:55:11.489809+00:00,"refund (R1, R5): day 14: refund to the original payment method"
+TK-122,1.1.0,handled,done,2026-12-16T07:55:26.399714+00:00,2026-12-16T07:55:45.785156+00:00,"offer_credit_or_exchange (R2, R5): day 35: store credit or an exchange"
+TK-123,1.1.0,handled,done,2026-12-16T07:55:43.413489+00:00,2026-12-16T07:55:46.743933+00:00,"refund (R1, R5): day 25: refund to the original payment method"
+TK-124,1.1.0,deferred,done,2026-12-16T07:55:59.594710+00:00,2026-12-16T07:56:05.285524+00:00,refund of $240.00 is above the $150.00 limit (R10); approval ap_2 requested.
+TK-125,1.1.0,deferred,done,2026-12-16T07:56:16.566330+00:00,2026-12-16T07:56:20.444709+00:00,refund of $752.00 is above the $150.00 limit (R10); approval ap_3 requested.
+TK-126,1.1.0,handled,done,2026-12-16T07:56:32.928857+00:00,2026-12-16T07:56:35.651219+00:00,"credit (R8, R1, R5): a gift recipient gets store credit only"
+TK-127,1.1.0,handled,done,2026-12-16T07:56:49.630331+00:00,2026-12-16T07:56:52.262610+00:00,hand_off (uncovered): the reason for the return is unclear
+TK-128,1.1.0,handled,done,2026-12-16T07:57:06.262443+00:00,2026-12-16T07:57:08.779131+00:00,"refund (R1, R5): day 10: refund to the original payment method"
+TK-129,1.1.0,handled,done,2026-12-16T07:57:39.779191+00:00,2026-12-16T07:57:44.225077+00:00,hand_off (R11): legal threat
+TK-130,1.1.0,handled,done,2026-12-16T07:57:56.772001+00:00,2026-12-16T07:58:02.078906+00:00,hand_off (uncovered): the reason for the return is unclear
+TK-138,1.1.0,handled,done,2026-12-16T07:58:13.038156+00:00,2026-12-16T07:58:15.441218+00:00,decline (R2): day 70 is after day 60
+TK-139,1.1.0,deferred,done,2026-12-16T07:58:46.454063+00:00,2026-12-16T07:58:48.836281+00:00,refund of $252.00 is above the $150.00 limit (R10); approval ap_4 requested.
+TK-140,1.1.0,handled,done,2026-12-16T07:59:19.724130+00:00,2026-12-16T07:59:22.322201+00:00,"refund (R1, R5): day 4: refund to the original payment method"
+again-TK-101,1.1.0,deferred,done,2026-12-16T08:01:34.490324+00:00,2026-12-16T08:01:39.002779+00:00,refund of $172.00 is above the $150.00 limit (R10); approval ap_5 requested.
+again-TK-102,1.1.0,deferred,done,2026-12-16T08:01:36.688160+00:00,2026-12-16T08:01:39.530344+00:00,refund of $412.00 is above the $150.00 limit (R10); approval ap_6 requested.
+again-TK-103,1.1.0,handled,done,2026-12-16T08:01:37.625518+00:00,2026-12-16T08:01:40.713661+00:00,"offer_credit_or_exchange (R2, R5): day 57: store credit or an exchange"
+again-TK-105,1.1.0,handled,done,2026-12-16T08:01:38.719594+00:00,2026-12-16T08:01:42.162401+00:00,decline (R4): final-sale items cannot be returned unless defective
+again-TK-109,1.1.0,handled,done,2026-12-16T08:01:40.282096+00:00,2026-12-16T08:01:43.695759+00:00,"refund (R1, R5): day 14: refund to the original payment method"
+again-TK-117,1.1.0,handled,done,2026-12-16T08:01:41.097365+00:00,2026-12-16T08:01:44.092292+00:00,"offer_credit_or_exchange (R2, R5): day 45: store credit or an exchange"
+again-TK-124,1.1.0,handled,done,2026-12-16T08:01:42.428586+00:00,2026-12-16T08:01:45.377826+00:00,"refund (R1, R5, R6): day 13: refund to the original payment method"

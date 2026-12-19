@@ -1,0 +1,11 @@
+id,product_id,order_id,stage,harness,model,tokens,cost_usd,seconds,outcome,commit_sha,note,at
+1,larkspur-pantry,larkspur-order-1,discover,tsion-harness,none,0,0.0,52.891,passed,,Reading the brief and asking the client's people,2026-12-19T16:04:32.872102+00:00
+2,larkspur-pantry,larkspur-order-1,home,tsion-harness,none,0,0.0,5.625,passed,,https://github.com/eval-harnessbot/larkspur-pantry-45c920e2 issue #1,2026-12-19T16:04:38.543422+00:00
+3,larkspur-pantry,larkspur-order-1,questions,tsion-harness,none,0,0.0,385.454,passed,,Asking the coding harness's question rounds,2026-12-19T16:11:04.023455+00:00
+4,larkspur-pantry,larkspur-order-1,build,harness-builder,deepseek/deepseek-v4.1-flash,208761,0.03223745,0.031,passed,4608be4f5833f7269347a9cebbc3b2741ace146c,Coding harness building version 1.0.0,2026-12-19T16:11:04.078099+00:00
+5,larkspur-pantry,larkspur-order-1,examine,examiner,gemini-3.8-flash,15485,0.0,246.016,passed,,20 checks written,2026-12-19T16:15:10.987670+00:00
+6,larkspur-pantry,larkspur-order-1,gate,tsion-harness,none,0,0.0,10.062,failed,4608be4f5833f7269347a9cebbc3b2741ace146c,Gating commit 4608be4f5833,2026-12-19T16:15:21.079651+00:00
+7,larkspur-pantry,larkspur-order-1,build,harness-builder,deepseek/deepseek-v4.1-flash,308287,0.04627539,175.156,passed,fee49d254b7cabdc928dac25437a75694b553e64,Coding harness building version 1.0.0,2026-12-19T16:18:16.282029+00:00
+8,larkspur-pantry,larkspur-order-1,examine,examiner,reused,0,0.0,0.078,passed,,"mold unchanged, checks reused",2026-12-19T16:18:17.264842+00:00
+9,larkspur-pantry,larkspur-order-1,gate,tsion-harness,none,0,0.0,26.281,failed,fee49d254b7cabdc928dac25437a75694b553e64,Gating commit fee49d254b7c,2026-12-19T16:18:43.555430+00:00
+10,larkspur-pantry,larkspur-order-1,build,tsion-harness,none,0,0.0,30.281,failed,,Coding harness building version 1.0.0,2026-12-19T16:19:13.852218+00:00
