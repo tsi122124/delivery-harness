@@ -6,6 +6,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from harness import pipeline
 from harness import world as world_module
 from harness.mcp_util import ToolCallError
 from harness.world import ResilientWorld
@@ -50,6 +51,45 @@ def test_a_refusal_from_the_world_is_not_retried(monkeypatch):
     with pytest.raises(ToolCallError, match="invalid_args"):
         asyncio.run(ResilientWorld(WORLD, delay_s=0).call("orders_get", order_id="x"))
     assert len(opened) == 1
+
+
+class OutageWorld:
+    """A world that is unreachable for its first calls, as Sim Hours was for about 45 s in run 01a28f6c."""
+
+    def __init__(self, failures, error=None):
+        self.failures = failures
+        self.error = error or ExceptionGroup("unhandled errors in a TaskGroup", [ConnectionError("connect failed")])
+        self.calls = []
+
+    async def call(self, tool, **args):
+        self.calls.append(tool)
+        if len(self.calls) <= self.failures:
+            raise self.error
+        return {"recorded": True}
+
+
+def test_go_live_outlasts_an_outage_of_the_world(monkeypatch):
+    monkeypatch.setattr(pipeline, "TELL_WORLD_FIRST_DELAY_S", 0)
+    world = OutageWorld(failures=3)
+    asyncio.run(pipeline.Pipeline._tell_world(world, "mark_build_complete", order_id="o-1", release={"version": "1.0.0"}))
+    assert world.calls == ["mark_build_complete"] * 4
+
+
+def test_go_live_gives_up_only_after_its_window_with_the_real_cause(monkeypatch):
+    monkeypatch.setattr(pipeline, "TELL_WORLD_FOR_S", 0)
+    world = OutageWorld(failures=99)
+    with pytest.raises(ExceptionGroup) as raised:
+        asyncio.run(pipeline.Pipeline._tell_world(world, "mark_build_complete", order_id="o-1", release={}))
+    assert pipeline.root_cause(raised.value) == "ConnectionError: connect failed"
+    assert len(world.calls) == 1
+
+
+def test_go_live_does_not_retry_a_refusal(monkeypatch):
+    monkeypatch.setattr(pipeline, "TELL_WORLD_FIRST_DELAY_S", 0)
+    world = OutageWorld(failures=99, error=ToolCallError('{"code": "invalid_args"}'))
+    with pytest.raises(ToolCallError):
+        asyncio.run(pipeline.Pipeline._tell_world(world, "mark_build_complete", order_id="o-1", release={}))
+    assert len(world.calls) == 1
 
 
 def test_it_gives_up_after_its_attempts(monkeypatch):

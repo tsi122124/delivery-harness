@@ -46,6 +46,18 @@ SUPERVISED_WAIT_S = 6 * 3600.0
 # Recorded for a build file that does not name its builder (one written by a person-steered harness).
 BUILDER_HARNESS = "claude-code"
 BUILDER_MODEL = "claude-opus-5-5"
+# How long to keep retrying mark_build_complete or report_change_live while the world is unreachable.
+TELL_WORLD_FOR_S = 600.0
+TELL_WORLD_FIRST_DELAY_S = 5.0
+TELL_WORLD_MAX_DELAY_S = 60.0
+
+
+def root_cause(error: BaseException) -> str:
+    """The error inside any exception groups: anyio wraps a dropped connection two groups deep,
+    and the group's own message says only 'unhandled errors in a TaskGroup'."""
+    while isinstance(error, BaseExceptionGroup) and error.exceptions:
+        error = error.exceptions[0]
+    return f"{type(error).__name__}: {error}"
 
 
 def git(*args: str) -> str:
@@ -145,7 +157,7 @@ class Pipeline:
                 await self._ship_change(order, client)
         except Exception as error:
             log.exception("order %s failed", order_id)
-            self.store.update_order(order_id, state="failed", stage="error", note=f"{type(error).__name__}: {error}"[:500])
+            self.store.update_order(order_id, state="failed", stage="error", note=root_cause(error)[:500])
 
     async def _build_new(self, order: dict[str, Any], world: World) -> None:
         product_dir = self.products_dir / order["product_id"]
@@ -352,15 +364,33 @@ class Pipeline:
 
     @staticmethod
     async def _tell_world(world: World, tool: str, **args: Any) -> None:
-        """Report a version live. These two tools take no idempotency key, so if a dropped reply
-        made the world client send one twice, the repeat is refused as already done. That
-        refusal means the first call landed, so it is logged, not turned into a failed order."""
-        try:
-            await world.call(tool, **args)
-        except ToolCallError as error:
-            if "already" not in str(error).lower():
-                raise
-            log.warning("%s was already recorded, a repeat after a dropped reply: %s", tool, error)
+        """Report a version live, and keep trying while the world cannot be reached.
+
+        Losing this call loses a build that passed its gate, so a network failure is retried for
+        TELL_WORLD_FOR_S, far past the world client's own half-minute of retries. In Larkspur run
+        01a28f6c-e1c1-756b-8e2f-8d6d66b7717e Sim Hours answered HTTP 500 and refused connections
+        for about 45 seconds, the client gave up, and the order failed with the build live.
+        Retrying is safe: a repeat returns the first result, or is refused as already done,
+        which means the first call landed, so it is logged, not turned into a failed order.
+        A refusal of any other kind is the world's answer and is raised at once.
+        """
+        give_up_at = time.monotonic() + TELL_WORLD_FOR_S
+        delay = TELL_WORLD_FIRST_DELAY_S
+        while True:
+            try:
+                await world.call(tool, **args)
+                return
+            except ToolCallError as error:
+                if "already" not in str(error).lower():
+                    raise
+                log.warning("%s was already recorded, a repeat after a dropped reply: %s", tool, error)
+                return
+            except Exception as error:
+                if time.monotonic() + delay > give_up_at:
+                    raise
+                log.warning("%s could not reach the world, retrying in %.0f s: %s", tool, delay, root_cause(error))
+                await asyncio.sleep(delay)
+                delay = min(delay * 2, TELL_WORLD_MAX_DELAY_S)
 
     @staticmethod
     def _raise_if_stopped(stopped: Path) -> None:
