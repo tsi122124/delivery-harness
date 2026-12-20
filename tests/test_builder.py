@@ -257,3 +257,54 @@ def test_a_rejected_build_carries_its_reason(store, tmp_path):
     rejected = asyncio.run(gate_once())
     assert "R7 broke" in rejected["rejected_because"]
     assert not supervised.build_file(product_dir, "1.0.0").exists()
+
+
+def write_records(tmp_path):
+    """One earlier run's world calls and the relay's log of what it received, as the relay records them."""
+    runs, log = tmp_path / "runs", tmp_path / "relay.jsonl"
+    run_dir = runs / "run-old"
+    (run_dir / "products" / "larkspur-pantry").mkdir(parents=True)
+    calls = [
+        {"tool": "helpdesk_get_ticket", "write": False, "args": {"ticket_id": "LR-2"},
+         "result": {"text": "One meal was missing.", "ticket": {"kind": "missing-item", "order_id": "LRO-2"}}},
+        {"tool": "helpdesk_reply", "write": True, "args": {"ticket_id": "LR-2", "text": "Send more detail."},
+         "result": {"ok": True}},
+        {"tool": "teamchat_post", "write": True, "args": {"channel": "#helpdesk", "text": "look"},
+         "result": {"error": "\"channel_unknown\""}},
+    ]
+    (run_dir / "world-calls.jsonl").write_text("".join(json.dumps(c) + "\n" for c in calls), encoding="utf-8")
+    received = [{"event": "received", "item": {"run_id": run, "tool": "deliver", "args": {
+        "kind": "ticket.created", "payload": {"ticket_id": ticket}, "virtual_now": "2026-03-09T07:31:00Z"}}}
+        for run, ticket in (("run-old", "LR-2"), ("run-other", "XX-9"))]
+    log.write_text("".join(json.dumps(r) + "\n" for r in received), encoding="utf-8")
+    return runs, log
+
+
+def test_recorded_calls_show_reads_and_refused_writes_but_not_old_decisions(tmp_path):
+    text = builder.recorded_calls("larkspur-pantry", *write_records(tmp_path))
+    assert '"kind": "missing-item"' in text  # the real spelling the app must match
+    assert "channel_unknown" in text  # a refused write is the tool's real answer
+    assert "Send more detail." not in text  # a write that worked is the old app's decision
+    assert "LR-2" in text and "XX-9" not in text  # deliveries from that run only
+    assert builder.recorded_calls("other-client", *write_records(tmp_path / "again")) == ""
+
+
+def test_the_builder_shows_recorded_calls_to_the_mold_and_the_code(store, tmp_path):
+    gateway = ScriptedGateway({"questions": ["[]"], "mold": [json.dumps(MOLD)], "code": [files_reply()]})
+    world = ClientWorld([{"id": "kim"}], scenario_id="larkspur-pantry")
+    line = Pipeline(store, builder=Builder(gateway, records=write_records(tmp_path)))
+
+    async def run():
+        await line._build_new(new_order(store), world)
+        await asyncio.gather(*line._builder_tasks)
+
+    asyncio.run(run())
+    prompts = {stage: prompt for stage, _, prompt in gateway.prompts}
+    for stage in ("mold", "code"):
+        assert "REAL CALLS FROM AN EARLIER RUN" in prompts[stage] and "missing-item" in prompts[stage]
+
+
+def test_without_records_the_prompts_carry_no_recorded_calls(store):
+    gateway = ScriptedGateway({"questions": ["[]"], "mold": [json.dumps(MOLD)], "code": [files_reply()]})
+    asyncio.run(build_new(store, gateway, ClientWorld([{"id": "kim"}], scenario_id="larkspur-pantry")))
+    assert not any("REAL CALLS FROM AN EARLIER RUN" in prompt for _, _, prompt in gateway.prompts)

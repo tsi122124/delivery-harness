@@ -100,7 +100,7 @@ class RelayWorker:
             run_dir = RUNS_DIR / key
             run_dir.mkdir(parents=True, exist_ok=True)
             store = Store(run_dir / "harness.db")
-            pipeline = Pipeline(store, products_dir=run_dir / "products", github=Forge.from_env(), builder=Builder())
+            pipeline = Pipeline(store, products_dir=run_dir / "products", github=Forge.from_env(), builder=Builder(records=(RUNS_DIR, LOG_DIR / "relay.jsonl")))
             self.runs[key] = Run(store, pipeline, run_dir)
         return self.runs[key]
 

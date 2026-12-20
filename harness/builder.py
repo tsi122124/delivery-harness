@@ -48,6 +48,12 @@ FACTORY_TOOLS = {"view", "ask_person", "mark_build_complete", "report_change_liv
 FILE_BLOCK = re.compile(r"^<<<FILE (?P<path>[^>\n]+)>>>\n(?P<body>.*?)^<<<END>>>", re.S | re.M)
 TOOL_CALL = re.compile(r"""\.call\(\s*["']([A-Za-z_]\w*)["']""")
 MOLD_RULE_FIELDS = ("id", "rule", "source", "default", "reason")
+# Recorded calls shown to the model: a few per tool and per delivery kind, each cut to a length.
+SAMPLES_PER_TOOL = 8
+SAMPLES_PER_KIND = 3
+REFUSED_WRITE_SAMPLES = 2
+SAMPLE_CHARS = 1500
+SAMPLE_CODE_CHARS = 24  # text this short is a code (a kind, a status, an error), and counts in a shape
 
 APP_CONTRACT = """The product is a Python package named `{package}` in a git repo, with these files:
 
@@ -133,7 +139,7 @@ POLICY PAGES:
 
 TOOLS THE APP CAN USE:
 {tools}
-
+{samples}
 WHAT THE CLIENT'S PEOPLE SAID:
 {answers}
 {change}
@@ -190,7 +196,7 @@ THE MOLD (the rules to implement, version {version}):
 
 THE CLIENT'S TOOLS (name, description, input schema):
 {tools}
-
+{samples}
 POLICY PAGES:
 {policies}
 
@@ -206,6 +212,15 @@ Return every file you write in this exact format, and nothing else:
 <<<FILE path/to/file.py>>>
 file content
 <<<END>>>"""
+
+SAMPLES_NOTE = """
+REAL CALLS FROM AN EARLIER RUN FOR THIS CLIENT: deliveries the app received, then each read
+tool's arguments and what came back, and writes the client's systems refused. The values belong
+to that run. The field names, value spellings,
+formats and errors are what this client's systems really send: read and match them exactly, and
+treat an error shown here as the tool's real answer to those arguments.
+{samples}
+"""
 
 CURRENT_FILES = """
 THE APP AS IT IS NOW (change it; return every file you change, whole):
@@ -403,10 +418,92 @@ def write_json(path: Path, value: Any) -> None:
     os.replace(partial, path)
 
 
+def shape(value: Any) -> Any:
+    """A value with its numbers zeroed and its long text blanked: two results with the same shape
+    and the same short codes (a kind, a status, an error) teach the builder the same thing."""
+    if isinstance(value, dict):
+        return {key: shape(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [shape(item) for item in value[:3]]
+    if isinstance(value, bool) or value is None:
+        return value
+    if isinstance(value, (int, float)):
+        return 0
+    text = str(value)
+    return text if len(text) <= SAMPLE_CODE_CHARS else ""
+
+
+def pick_samples(items: list[Any], key, limit: int) -> list[Any]:
+    """One item of each distinct shape first, then more spread over the run, up to limit."""
+    chosen, seen = [], set()
+    for item in items:
+        signature = json.dumps(shape(key(item)), sort_keys=True)
+        if signature not in seen and len(chosen) < limit:
+            seen.add(signature)
+            chosen.append(item)
+    for index in range(limit):
+        spread = items[index * len(items) // limit]
+        if len(chosen) < limit and spread not in chosen:
+            chosen.append(spread)
+    return chosen
+
+
+def recorded_calls(product_id: str, runs_dir: Path, relay_log: Path) -> str:
+    """Real deliveries and tool calls from the latest earlier run for this client, as prompt text.
+
+    The builder and the examiner used to see only tool schemas. In Larkspur run 01a29109 the app
+    read real tickets by guessed field names and values ("missing_item" for the real
+    "missing-item", prices as cents for the real "12.50"), so 105 of 106 deliveries were
+    escalated or asked for more information. The run folders and the relay log already hold
+    what really arrived and came back; their values belong to that run, their shapes do not.
+    """
+    found = [path for path in runs_dir.glob("*/world-calls.jsonl")
+             if (path.parent / "products" / product_id).is_dir() and path.stat().st_size]
+    if not found:
+        return ""
+    latest = max(found, key=lambda path: path.stat().st_mtime)
+    calls = [json.loads(line) for line in latest.read_text(encoding="utf-8").splitlines() if line.strip()]
+    deliveries: dict[str, list[dict[str, Any]]] = {}
+    if relay_log.exists():
+        for line in relay_log.read_text(encoding="utf-8").splitlines():
+            event = json.loads(line) if line.strip() else {}
+            item = event.get("item") or {}
+            if event.get("event") == "received" and item.get("run_id") == latest.parent.name \
+                    and item.get("tool") == "deliver":
+                args = item.get("args") or {}
+                deliveries.setdefault(str(args.get("kind")), []).append(args)
+    lines = [f"(run {latest.parent.name})"]
+    for kind, items in sorted(deliveries.items()):
+        for args in pick_samples(items, lambda a: a.get("payload"), SAMPLES_PER_KIND):
+            lines.append("deliver " + json.dumps({key: args.get(key) for key in ("kind", "payload", "virtual_now")}))
+    by_tool: dict[str, list[dict[str, Any]]] = {}
+    for call in calls:
+        # A write that worked shows what the old app decided, not what the client sends, so the
+        # model could copy a wrong decision. A refused write shows the tool's real answer.
+        if call.get("write") and not (isinstance(call.get("result"), dict) and "error" in call["result"]):
+            continue
+        by_tool.setdefault(call["tool"], []).append(call)
+    for tool, items in sorted(by_tool.items()):
+        limit = REFUSED_WRITE_SAMPLES if items[0].get("write") else SAMPLES_PER_TOOL
+        for call in pick_samples(items, lambda c: c.get("result"), limit):
+            lines.append(f"{tool}({json.dumps(call.get('args'))}) -> {json.dumps(call.get('result'))}"[:SAMPLE_CHARS])
+    return "\n".join(lines)
+
+
 class Builder:
-    def __init__(self, gateway: models.Gateway | None = None, wait_s: float = WAIT_S) -> None:
+    def __init__(self, gateway: models.Gateway | None = None, wait_s: float = WAIT_S,
+                 records: tuple[Path, Path] | None = None) -> None:
+        """records is (runs folder, relay log) to show the model real calls from earlier runs.
+        Left out, as in tests and offline replays, the prompts carry no recorded calls."""
         self.gateway = gateway or models.Gateway()
         self.wait_s = wait_s
+        self.records = records
+
+    def samples(self, product_id: str) -> str:
+        if self.records is None:
+            return ""
+        found = recorded_calls(product_id, *self.records)
+        return SAMPLES_NOTE.format(samples=found) if found else ""
 
     # --- what the model is shown -------------------------------------------------------
 
@@ -532,7 +629,8 @@ class Builder:
                                                              for path, body in sorted(current.items()))) if current else ""
         prompt = CODE_PROMPT.format(contract=contract, version=version, mold=json.dumps(mold, indent=1),
                                     tools=brief["tools"], policies=brief["policies"], answers=self.answers(product_dir),
-                                    reference=self.reference(), current=current_text)
+                                    reference=self.reference(), current=current_text,
+                                    samples=self.samples(product_dir.name))
         if problems:
             prompt += FIX_NOTE.format(problems=problems)
         return {**current, **await self.ask(stage, prompt, lambda t: parse_files(t, package), run, spend)}
@@ -621,7 +719,7 @@ class Builder:
         prompt = MOLD_PROMPT.format(order=self.order_text(order, brief), people=brief["people"],
                                     policies=brief["policies"], tools=brief["tools"],
                                     answers=self.answers(product_dir), change="", product_id=order["product_id"],
-                                    version=version)
+                                    version=version, samples=self.samples(order["product_id"]))
         mold = await self.ask("mold", prompt, parse_mold, run, spend)
         await self.build_and_hand_over(order, product_dir, version, mold, brief, {}, run, spend, give_up_at)
 
@@ -638,7 +736,7 @@ class Builder:
         prompt = MOLD_PROMPT.format(order=self.order_text(order, brief), people=brief["people"],
                                     policies=brief["policies"], tools=brief["tools"],
                                     answers=self.answers(product_dir), change=change, product_id=order["product_id"],
-                                    version=version)
+                                    version=version, samples=self.samples(order["product_id"]))
         mold = await self.ask("mold", prompt, parse_mold, run, spend)
         current = self.current_files(repo, package_name(order["product_id"]))
         await self.build_and_hand_over(order, product_dir, version, mold, brief, current, run, spend, give_up_at)
