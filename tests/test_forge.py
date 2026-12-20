@@ -183,3 +183,64 @@ def test_release_from_the_home_is_gated_pushed_reported_and_closed(tmp_path, git
     assert gates[0][0] == "failed" and gates[1][0] == "passed"
     stages = [row["stage"] for row in store.ledger_rows("larkspur-pantry")]
     assert stages.index("home") < stages.index("questions") < stages.index("deploy")
+
+
+def build_once(product_dir: Path, message: str):
+    """A builder that commits one traceable version and hands it over."""
+    async def builder():
+        await wait_file(product_dir / "home.json")
+        repo = Path(forge.read_home(product_dir)["repo_dir"])
+        sha = commit(repo, message, PRODUCT)
+        supervised.build_file(product_dir, "1.0.0").write_text(json.dumps(
+            {"repo": str(repo), "commit_sha": sha, "package": "pkg"}), encoding="utf-8")
+    return builder
+
+
+def test_a_github_timeout_while_opening_the_home_is_retried(tmp_path, github, supervised_fast, monkeypatch):
+    # Larkspur run 01a29016: the repo was made, the next GitHub call timed out, and the home fell back to local.
+    monkeypatch.setattr(pipeline, "HOME_FIRST_DELAY_S", 0.0)
+    failed = []
+
+    def times_out_once(method, path, body):
+        if (method, path) == ("GET", "/user") and not failed:
+            failed.append(path)
+            raise TimeoutError("timed out")
+        return github(method, path, body)
+
+    store = Store(tmp_path / "test.db")
+    product_dir = pipeline.PRODUCTS_DIR / "larkspur-pantry"
+    world = FakeWorld([], scenario_id="larkspur-pantry")
+    bot = Forge(TOKEN, "bot", request=times_out_once)
+
+    async def run():
+        await asyncio.gather(Pipeline(store, github=bot)._build_new(order_for(store), world),
+                             build_once(product_dir, "feat: first version\n\nRefs #1, run run-1")())
+
+    asyncio.run(run())
+    name, args = world.calls[-1]
+    assert name == "mark_build_complete"
+    assert args["release"]["repo_url"] == "https://github.com/bot/larkspur-pantry-run-1"
+    assert remote_main(github, "larkspur-pantry-run-1") == args["release"]["commit_sha"]
+    assert [call[1] for call in github.calls].count("/user/repos") == 2 and len(github.issues) == 1
+
+
+def test_a_local_only_build_is_reported_without_a_repo_url(tmp_path, supervised_fast, monkeypatch):
+    # The contract takes a URL or nothing for repo_url. An empty string lost run 01a29016's order.
+    monkeypatch.setattr(pipeline, "HOME_RETRY_FOR_S", 0.0)
+
+    def github_down(method, path, body):
+        raise OSError("connection refused")
+
+    store = Store(tmp_path / "test.db")
+    product_dir = pipeline.PRODUCTS_DIR / "larkspur-pantry"
+    world = FakeWorld([], scenario_id="larkspur-pantry")
+
+    async def run():
+        await asyncio.gather(Pipeline(store, github=Forge(TOKEN, "bot", request=github_down))._build_new(
+            order_for(store), world), build_once(product_dir, "feat: first version\n\nrun run-1")())
+
+    asyncio.run(run())
+    name, args = world.calls[-1]
+    assert name == "mark_build_complete"
+    assert "repo_url" not in args["release"]
+    assert args["release"]["version"] == "1.0.0" and args["release"]["commit_sha"]

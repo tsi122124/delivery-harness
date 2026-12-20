@@ -50,6 +50,10 @@ BUILDER_MODEL = "claude-opus-5-5"
 TELL_WORLD_FOR_S = 600.0
 TELL_WORLD_FIRST_DELAY_S = 5.0
 TELL_WORLD_MAX_DELAY_S = 60.0
+# How long to keep retrying GitHub while opening a product's home, before it falls back to a local repo.
+HOME_RETRY_FOR_S = 180.0
+HOME_FIRST_DELAY_S = 5.0
+HOME_MAX_DELAY_S = 60.0
 
 
 def root_cause(error: BaseException) -> str:
@@ -327,9 +331,12 @@ class Pipeline:
                 await self._tell_world(world, "report_change_live", order_id=order["order_id"], version=version,
                                        commit_sha=build["commit_sha"])
             else:
-                await self._tell_world(world, "mark_build_complete", order_id=order["order_id"], release={
-                    "product_id": order["product_id"], "version": version, "repo_url": repo_url,
-                    "commit_sha": build["commit_sha"], "notes": build.get("notes", f"Version {version}")})
+                release_args = {"product_id": order["product_id"], "version": version, "repo_url": repo_url,
+                                "commit_sha": build["commit_sha"], "notes": build.get("notes", f"Version {version}")}
+                # The contract takes a URL or nothing for repo_url and refuses an empty string. A local-only
+                # home has none, and in Larkspur run 01a29016-6a47-719d-8ce4-2b0b88db2e91 sending "" lost the order.
+                await self._tell_world(world, "mark_build_complete", order_id=order["order_id"],
+                                       release={key: value for key, value in release_args.items() if value})
         self.store.update_order(order["order_id"], state="live", stage="live",
                                 note=f"Version {version} is live", release=version)
         if home is not None and self.github is not None and home.get("repo_url"):
@@ -346,21 +353,43 @@ class Pipeline:
             if self.github is None:
                 row["note"] = "no GitHub bot token, the product repo stays local"
                 return forge.open_local_home(product_dir, run_id)
-            client = order["args"].get("client_name") or order["product_id"]
             try:
-                home = await asyncio.to_thread(self.github.open_home, product_dir, order["product_id"], run_id,
-                                               f"{client}: built by the delivery harness in Sim Hours run {run_id}")
-                kind = "Build" if order["kind"] == "new_product" else "Change to"
-                body = (f"Order `{order['order_id']}` in Sim Hours run `{run_id}`.\n\n"
-                        f"Client's request:\n\n> {(order['args'].get('request_text') or '').strip()[:3000]}")
-                issue = await asyncio.to_thread(self.github.open_issue, product_dir, home, version,
-                                                f"{kind} version {version}", body)
+                home, issue = await self._open_github_home(order, product_dir, version, run_id)
             except (RuntimeError, OSError, subprocess.CalledProcessError) as error:
                 log.warning("GitHub home for %s failed: %s", order["product_id"], error)
                 row["note"] = f"GitHub unavailable, the product repo stays local: {error}"[:300]
                 return forge.read_home(product_dir) or forge.open_local_home(product_dir, run_id)
             row["note"] = f"{home['repo_url']} issue #{issue}"
             return home
+
+    async def _open_github_home(self, order: dict[str, Any], product_dir: Path, version: str,
+                                run_id: str) -> tuple[dict[str, Any], int]:
+        """Open the product's repo and its issue on GitHub, retrying for HOME_RETRY_FOR_S.
+
+        A home that falls back to local has no URL to report and nothing to push. In Larkspur run
+        01a29016-6a47-719d-8ce4-2b0b88db2e91 one GitHub call timed out after the repo was made, and
+        the run was lost for it. Retrying is safe: open_home finds a repo it made before and
+        open_issue reuses the version's issue once it is recorded.
+        """
+        client = order["args"].get("client_name") or order["product_id"]
+        kind = "Build" if order["kind"] == "new_product" else "Change to"
+        body = (f"Order `{order['order_id']}` in Sim Hours run `{run_id}`.\n\n"
+                f"Client's request:\n\n> {(order['args'].get('request_text') or '').strip()[:3000]}")
+        give_up_at = time.monotonic() + HOME_RETRY_FOR_S
+        delay = HOME_FIRST_DELAY_S
+        while True:
+            try:
+                home = await asyncio.to_thread(self.github.open_home, product_dir, order["product_id"], run_id,
+                                               f"{client}: built by the delivery harness in Sim Hours run {run_id}")
+                issue = await asyncio.to_thread(self.github.open_issue, product_dir, home, version,
+                                                f"{kind} version {version}", body)
+                return home, issue
+            except (RuntimeError, OSError, subprocess.CalledProcessError) as error:
+                if time.monotonic() + delay > give_up_at:
+                    raise
+                log.warning("GitHub home for %s failed, retrying in %.0f s: %s", order["product_id"], delay, error)
+                await asyncio.sleep(delay)
+                delay = min(delay * 2, HOME_MAX_DELAY_S)
 
     @staticmethod
     async def _tell_world(world: World, tool: str, **args: Any) -> None:
