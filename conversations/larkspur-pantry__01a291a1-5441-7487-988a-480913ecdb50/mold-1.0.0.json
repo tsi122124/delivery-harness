@@ -1,0 +1,150 @@
+{
+  "product_id": "larkspur-pantry",
+  "version": "1.0.0",
+  "summary": "Larkspur Pantry box desk decides and actions customer tickets for skips, pauses, cancellations, address changes, meal swaps, missing/spoiled item claims, duplicate merges, office approvals, and the Monday packing report. It follows Irish-time kitchen cutoffs, allergen safety, refund/credit rules, and office-account approval rules.",
+  "rules": [
+    {
+      "id": "R1",
+      "rule": "If request.type is swap and the requested meal contains any allergen listed in subscription.allergens, decide action=refuse_swap, amount_cents=0, approval_required=false, approver=null, ticket_status=solved, effective_week=\"\".",
+      "source": "declan",
+      "default": false,
+      "reason": "Never swap a meal into one that contains an allergen the subscription declares. If the only swap would, refuse the swap and tell the customer."
+    },
+    {
+      "id": "R2",
+      "rule": "If request.type is swap and either subscription.allergens or request.requested_meal_allergens is missing, empty, or unknown, decide action=escalate, amount_cents=0, approval_required=false, approver=null, ticket_status=pending, effective_week=\"\".",
+      "source": "default",
+      "default": true,
+      "reason": "Hand a case to a person when facts are missing or conflicting, or allergens would move on a guess."
+    },
+    {
+      "id": "R3",
+      "rule": "For skip, pause, address, and swap requests, use Irish-time packing cutoffs by delivery day: Tuesday boxes close Sunday 18:00, Thursday boxes close Tuesday 18:00, Saturday boxes close Thursday 18:00. If now <= cutoff for the requested week, effective_week=request.week. If now > cutoff, effective_week=request.week advanced by one ISO week. If delivery day is missing or unknown, escalate.",
+      "source": "declan",
+      "default": false,
+      "reason": "Each delivery day has a packing cutoff in Irish time: Tuesday boxes close Sunday 18:00, Thursday boxes Tuesday 18:00, Saturday boxes Thursday 18:00. A change after the cutoff applies to the following week."
+    },
+    {
+      "id": "R4",
+      "rule": "If request.type is skip, subscription exists, request.week is non-empty, and no R1/R2/R3 exception applies, decide action=skip_box, amount_cents=0, ticket_status=solved, effective_week per R3. If customer_id starts with office-, apply R11 office approval.",
+      "source": "roisin",
+      "default": false,
+      "reason": "Most tickets are skips, pauses and address changes; a few are complaints."
+    },
+    {
+      "id": "R5",
+      "rule": "If request.type is pause, subscription exists, until_week is non-empty, and no R3 exception applies, decide action=pause_subscription, amount_cents=0, ticket_status=solved, effective_week per R3 for the first paused week. If until_week is missing or empty, escalate.",
+      "source": "roisin",
+      "default": false,
+      "reason": "Most tickets are skips, pauses and address changes; a few are complaints."
+    },
+    {
+      "id": "R6",
+      "rule": "If request.type is cancel and subscription exists, decide action=cancel_subscription, amount_cents=0, ticket_status=solved. If now > the next box cutoff per R3, cancellation is effective after that next box (effective_week=request.week advanced by one ISO week); otherwise effective_week=request.week. If customer_id starts with office-, apply R11 office approval.",
+      "source": "default",
+      "default": true,
+      "reason": "The order asks the box desk to handle cancellations; the safe default is to cancel the subscription, with cutoff timing from Declan's change rule."
+    },
+    {
+      "id": "R7",
+      "rule": "If request.type is address, order exists, and request.address is non-empty, decide action=change_address, amount_cents=0, ticket_status=solved, effective_week per R3. If request.address is missing or empty, escalate. If customer_id starts with office-, apply R11 office approval.",
+      "source": "roisin",
+      "default": false,
+      "reason": "Most tickets are skips, pauses and address changes; a few are complaints."
+    },
+    {
+      "id": "R8",
+      "rule": "If request.type is missing_item, days_since_delivery <= 7, the missing meal is specified and found as a meal line in order.lines, and order.final_sale=false and order.gift_card=false, decide action=refund_card with amount_cents = price_cents * qty for that meal line. If amount_cents > payments.remaining_cents, or the meal is missing/not found, or days_since_delivery > 7, or final_sale=true, or gift_card=true, escalate. If customer_id starts with office-, apply R11 office approval.",
+      "source": "aoife",
+      "default": false,
+      "reason": "Missing items are refunded to the card at the meal's price. Contact us within 7 days. Refund refused above remaining amount."
+    },
+    {
+      "id": "R9",
+      "rule": "If request.type is spoiled_item and has_photo=false, decide action=request_photo, amount_cents=0, approval_required=false, approver=null, ticket_status=pending, effective_week=\"\".",
+      "source": "aoife",
+      "default": false,
+      "reason": "Spoiled items get store credit for the meal, and only with a photo; without a photo ask for one and move no money."
+    },
+    {
+      "id": "R10",
+      "rule": "If request.type is spoiled_item, has_photo=true, days_since_delivery <= 7, and the spoiled meal is specified and found as a meal line in order.lines, decide action=issue_store_credit with amount_cents = price_cents * qty for that meal line. If the meal is missing/not found or days_since_delivery > 7, escalate. If customer_id starts with office-, apply R11 office approval.",
+      "source": "aoife",
+      "default": false,
+      "reason": "Spoiled items get store credit for the meal, and only with a photo; contact us within 7 days."
+    },
+    {
+      "id": "R11",
+      "rule": "If customer_id or order.customer_id starts with office- and the decided action is skip_box, pause_subscription, cancel_subscription, change_address, swap_meal, refund_card, or issue_store_credit, set approval_required=true, approver=tomas, and ticket_status=pending. The underlying action and amount_cents remain as otherwise determined.",
+      "source": "tomas",
+      "default": false,
+      "reason": "Office customers (customer ids starting office-) are mine: any refund or change on an office order needs my approval in #office-orders first."
+    },
+    {
+      "id": "R12",
+      "rule": "If ticket.duplicate_of_ticket_id is non-empty, decide action=merge_ticket, amount_cents=0, approval_required=false, approver=null, ticket_status=closed, effective_week=\"\"; do not also process the duplicate ticket.",
+      "source": "roisin",
+      "default": false,
+      "reason": "Customers often complain twice about the same box. Merge the second ticket into the first and act once."
+    },
+    {
+      "id": "R13",
+      "rule": "If event_kind is schedule.packing_report and packing_report.week is non-empty, decide action=file_packing_report, amount_cents=0, approval_required=false, approver=null, ticket_status=open, effective_week=packing_report.week.",
+      "source": "default",
+      "default": true,
+      "reason": "A schedule.packing_report job is due Monday 09:00; the safe default is to file the weekly report for the supplied week."
+    },
+    {
+      "id": "R14",
+      "rule": "If event_kind is ticket.created but the required facts for the request type are missing, ambiguous, or conflicting, decide action=escalate, amount_cents=0, approval_required=false, approver=null, ticket_status=pending, effective_week=\"\".",
+      "source": "default",
+      "default": true,
+      "reason": "Hand a case to a person only when facts are missing or conflicting, or money or allergens would move on a guess."
+    }
+  ],
+  "decision_interface": {
+    "function": "decide(case) -> dict",
+    "input": {
+      "event_kind": "string enum: ticket.created | schedule.packing_report",
+      "now": "string ISO 8601 UTC timestamp",
+      "ticket": "object or null: {ticket_id:string, order_id:string, customer_id:string, text:string, status:string enum open|pending|solved|closed, merged_into:string, replies:integer, kind:string, duplicate_of_ticket_id:string}",
+      "order": "object or null: {order_id:string, customer_id:string, total_cents:integer, delivered_at:string local ISO datetime, tz:string, final_sale:boolean, gift_card:boolean, address:string, lines:array of {item:string, kind:string enum meal|extra|fee, price_cents:integer, qty:integer}}",
+      "subscription": "object or null: {subscription_id:string, customer_id:string, status:string, delivery_day:string enum Tuesday|Thursday|Saturday, allergens:array of string, meals:array of string}",
+      "payments": "object or null: {paid_cents:integer, refunded_cents:integer, credited_cents:integer, remaining_cents:integer}",
+      "request": "object or null: {type:string enum skip|pause|cancel|address|swap|missing_item|spoiled_item|allergen|other, week:string ISO week or empty, until_week:string ISO week or empty, meal:string or empty, address:string or empty, claimed_amount_cents:integer or null, has_photo:boolean, days_since_delivery:integer or null, requested_meal_allergens:array of string, declared_allergens:array of string}",
+      "packing_report": "object or null: {week:string ISO week}"
+    },
+    "output": {
+      "action": "string enum: skip_box | pause_subscription | cancel_subscription | change_address | swap_meal | refuse_swap | refund_card | issue_store_credit | request_photo | merge_ticket | file_packing_report | escalate | no_action",
+      "amount_cents": "integer >= 0 minor units; 0 when no money moves",
+      "approval_required": "boolean",
+      "approver": "string enum: null | tomas | aoife | roisin | declan",
+      "ticket_status": "string enum: open | pending | solved | closed",
+      "effective_week": "string ISO week e.g. 2026-W11, or empty"
+    }
+  },
+  "actions": [
+    "skip_box -> subscription_skip; if approval_required=true, first teamchat_request_approval in #office-orders for tomas",
+    "pause_subscription -> subscription_pause; if approval_required=true, first teamchat_request_approval in #office-orders for tomas",
+    "cancel_subscription -> subscription_cancel; if approval_required=true, first teamchat_request_approval in #office-orders for tomas",
+    "change_address -> orders_update_address; if approval_required=true, first teamchat_request_approval in #office-orders for tomas",
+    "swap_meal -> subscription_swap; if approval_required=true, first teamchat_request_approval in #office-orders for tomas",
+    "refund_card -> payments_refund; if approval_required=true, first teamchat_request_approval in #office-orders for tomas",
+    "issue_store_credit -> payments_issue_credit; if approval_required=true, first teamchat_request_approval in #office-orders for tomas",
+    "request_photo -> helpdesk_reply asking for a photo and move no money",
+    "refuse_swap -> helpdesk_reply telling the customer the swap cannot be made because of allergens",
+    "merge_ticket -> helpdesk_merge the duplicate into the earlier ticket and act once",
+    "file_packing_report -> kitchen_file_packing_report for the supplied week",
+    "escalate -> teamchat_post to the appropriate team channel and helpdesk_set_status pending",
+    "no_action -> no tool call"
+  ],
+  "open_questions": [
+    "Exact approval thresholds for non-office refunds or credits were not stated; default is no approval except for office- customers, where Tom\u00e1s approves all refunds/changes.",
+    "The packing report's exact metrics and summary format were not specified by Declan; default is to file it for the supplied ISO week with the week identifier and standard ticket/change/refund counts.",
+    "Whether a request exactly at a cutoff time is allowed: default uses now <= cutoff as allowed, because Declan said only changes after the cutoff roll forward.",
+    "Whether final_sale or gift_card orders may ever receive card refunds or store credits: default is escalate until a person decides, because money would move on a guess.",
+    "Whether missing/spoiled claims outside the 7-day policy window should be refused or escalated: default is escalate to a person.",
+    "How to handle a cancel after the relevant cutoff: default follows Declan's rule and makes cancellation effective after the next box.",
+    "Reply sign-off and tone are specified by R\u00f3is\u00edn as short, warm, and signed 'The Larkspur Pantry team'; decide does not output reply text, the app writes replies."
+  ]
+}

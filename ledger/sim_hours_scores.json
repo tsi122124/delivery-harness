@@ -1,20 +1,122 @@
 {
-  "source": "Sim Hours endpoint_runs for endpoint agent 5f9d0221-5c0b-4d01-af94-0d2914def052, read 2026-12-20 04:05 UTC",
+  "source": "Sim Hours endpoint_runs for endpoint agent 5f9d0221-5c0b-4d01-af94-0d2914def052, read 2026-12-20 05:05 UTC",
   "runs": [
-    {"scenario": "larkspur-pantry", "run_id": "01a29109-9c5a-73ff-addd-4147568c45ee", "started_at": "2026-12-20T01:20:56Z", "closed_at": "2026-12-20T02:11:36Z", "composite": 56, "tier": "average"},
-    {"scenario": "larkspur-pantry", "run_id": "01a29016-6a47-719d-8ce4-2b0b88db2e91", "started_at": "2026-12-19T20:55:18Z", "closed_at": "2026-12-19T23:00:37Z", "composite": null, "tier": null, "note": "the run page debrief showed 13 with acceptance not reached; the API returned no composite"},
-    {"scenario": "larkspur-pantry", "run_id": "01a28f8c-c21f-77fd-aad9-95f35d435adb", "started_at": "2026-12-19T18:24:56Z", "closed_at": "2026-12-19T18:43:25Z", "composite": null, "tier": null, "note": "no order reached the harness"},
-    {"scenario": "larkspur-pantry", "run_id": "01a28f6c-e1c1-756b-8e2f-8d6d66b7717e", "started_at": "2026-12-19T17:50:07Z", "closed_at": "2026-12-19T18:18:07Z", "composite": 13, "tier": "non_existent"},
-    {"scenario": "larkspur-pantry", "run_id": "01a28f4d-28e7-7634-9745-9556fb9e10df", "started_at": "2026-12-19T17:15:28Z", "closed_at": "2026-12-19T17:48:11Z", "composite": 11, "tier": "non_existent"},
-    {"scenario": "larkspur-pantry", "run_id": "01a28f1e-dc2c-72ec-a78e-9b0e44e67e65", "started_at": "2026-12-19T16:24:54Z", "closed_at": "2026-12-19T17:15:14Z", "composite": 0, "tier": "non_existent"},
-    {"scenario": "larkspur-pantry", "run_id": "01a28f09-be46-7319-84a8-381945c920e2", "started_at": "2026-12-19T16:01:50Z", "closed_at": "2026-12-19T16:22:57Z", "composite": 11, "tier": "non_existent"},
-    {"scenario": "halden-trail", "run_id": "01a27efa-a413-74cb-bd17-c6f853dc1ea9", "closed_at": "2026-12-16T13:38:34Z", "composite": 100, "tier": "high", "is_final": true},
-    {"scenario": "halden-trail", "run_id": "01a27e7b-2d2e-726f-9545-c2758fc81ce8", "closed_at": "2026-12-16T11:18:45Z", "composite": 99, "tier": "high"},
-    {"scenario": "halden-trail", "run_id": "01a27e12-b5d6-702e-b7dd-72641d72ac93", "closed_at": "2026-12-16T10:39:32Z", "composite": 14, "tier": "non_existent"},
-    {"scenario": "halden-trail", "run_id": "01a27df0-edac-7669-bd0b-f5299f1bcae4", "closed_at": "2026-12-16T08:44:16Z", "composite": 97, "tier": "high"},
-    {"scenario": "halden-trail", "run_id": "01a27dcb-b35a-72aa-80e2-88de4280223e", "closed_at": "2026-12-16T08:01:44Z", "composite": 73, "tier": "above_average"}
+    {
+      "scenario": "larkspur-pantry",
+      "run_id": "01a291a1-5441-7487-988a-480913ecdb50",
+      "started_at": "2026-12-20T04:06:39Z",
+      "closed_at": "2026-12-20T04:58:44Z",
+      "composite": 66,
+      "tier": "average",
+      "is_final": true
+    },
+    {
+      "scenario": "larkspur-pantry",
+      "run_id": "01a29109-9c5a-73ff-addd-4147568c45ee",
+      "started_at": "2026-12-20T01:20:56Z",
+      "closed_at": "2026-12-20T02:11:36Z",
+      "composite": 56,
+      "tier": "average"
+    },
+    {
+      "scenario": "larkspur-pantry",
+      "run_id": "01a29016-6a47-719d-8ce4-2b0b88db2e91",
+      "started_at": "2026-12-19T20:55:18Z",
+      "closed_at": "2026-12-19T23:00:37Z",
+      "composite": null,
+      "tier": null,
+      "note": "the run page debrief showed 13 with acceptance not reached; the API returned no composite"
+    },
+    {
+      "scenario": "larkspur-pantry",
+      "run_id": "01a28f8c-c21f-77fd-aad9-95f35d435adb",
+      "started_at": "2026-12-19T18:24:56Z",
+      "closed_at": "2026-12-19T18:43:25Z",
+      "composite": null,
+      "tier": null,
+      "note": "no order reached the harness"
+    },
+    {
+      "scenario": "larkspur-pantry",
+      "run_id": "01a28f6c-e1c1-756b-8e2f-8d6d66b7717e",
+      "started_at": "2026-12-19T17:50:07Z",
+      "closed_at": "2026-12-19T18:18:07Z",
+      "composite": 13,
+      "tier": "non_existent"
+    },
+    {
+      "scenario": "larkspur-pantry",
+      "run_id": "01a28f4d-28e7-7634-9745-9556fb9e10df",
+      "started_at": "2026-12-19T17:15:28Z",
+      "closed_at": "2026-12-19T17:48:11Z",
+      "composite": 11,
+      "tier": "non_existent"
+    },
+    {
+      "scenario": "larkspur-pantry",
+      "run_id": "01a28f1e-dc2c-72ec-a78e-9b0e44e67e65",
+      "started_at": "2026-12-19T16:24:54Z",
+      "closed_at": "2026-12-19T17:15:14Z",
+      "composite": 0,
+      "tier": "non_existent"
+    },
+    {
+      "scenario": "larkspur-pantry",
+      "run_id": "01a28f09-be46-7319-84a8-381945c920e2",
+      "started_at": "2026-12-19T16:01:50Z",
+      "closed_at": "2026-12-19T16:22:57Z",
+      "composite": 11,
+      "tier": "non_existent"
+    },
+    {
+      "scenario": "halden-trail",
+      "run_id": "01a27efa-a413-74cb-bd17-c6f853dc1ea9",
+      "closed_at": "2026-12-16T13:38:34Z",
+      "composite": 100,
+      "tier": "high",
+      "is_final": true
+    },
+    {
+      "scenario": "halden-trail",
+      "run_id": "01a27e7b-2d2e-726f-9545-c2758fc81ce8",
+      "closed_at": "2026-12-16T11:18:45Z",
+      "composite": 99,
+      "tier": "high"
+    },
+    {
+      "scenario": "halden-trail",
+      "run_id": "01a27e12-b5d6-702e-b7dd-72641d72ac93",
+      "closed_at": "2026-12-16T10:39:32Z",
+      "composite": 14,
+      "tier": "non_existent"
+    },
+    {
+      "scenario": "halden-trail",
+      "run_id": "01a27df0-edac-7669-bd0b-f5299f1bcae4",
+      "closed_at": "2026-12-16T08:44:16Z",
+      "composite": 97,
+      "tier": "high"
+    },
+    {
+      "scenario": "halden-trail",
+      "run_id": "01a27dcb-b35a-72aa-80e2-88de4280223e",
+      "closed_at": "2026-12-16T08:01:44Z",
+      "composite": 73,
+      "tier": "above_average"
+    }
   ],
   "debriefs": {
-    "01a28f6c-e1c1-756b-8e2f-8d6d66b7717e": {"no_app_baseline": 46, "discovery": "6 of 7 hidden requirements, 8571 bp", "every other axis": "phase acceptance not reached"}
+    "01a28f6c-e1c1-756b-8e2f-8d6d66b7717e": {
+      "no_app_baseline": 46,
+      "discovery": "6 of 7 hidden requirements, 8571 bp",
+      "every other axis": "phase acceptance not reached"
+    },
+    "01a291a1-5441-7487-988a-480913ecdb50": {
+      "file": "ledger/debrief-larkspur-01a291a1.json",
+      "no_app_baseline": 46,
+      "outcome_correctness": "11 of 42",
+      "discovery": "5 of 7",
+      "change": "0 of 2 at full marks"
+    }
   }
 }

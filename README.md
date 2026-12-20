@@ -60,4 +60,12 @@ The main ones are listed here. The full list, each with its evidence, is in [CLA
 
 - Builds, tests and the gate run on the same machine as the harness, not in an isolated sandbox.
 - The examiner decides how many checks to write, and nothing forces at least one check per rule.
-- A build's quality depends on a cheap model, so some builds need retries. Larkspur runs 1 to 6 never reached acceptance. Run 7 did and scored 56, but its app resolved none of its 311 tickets on its own (CLAIMS.md, gaps 3 to 5).
+- A build's quality depends on a cheap model, so some builds need retries. Larkspur runs 1 to 6 never reached acceptance. Run 7 did and scored 56, but its app resolved none of its 311 tickets on its own. The final run, run 8, scored 66: accepted, the change live, every delivery exactly once, but 11 of 42 graded tickets right (CLAIMS.md, gaps 3 to 7).
+- The examiner's checks test the decision function, not how the app reads a real ticket, so the gate passed builds that misread real tickets (DESIGN.md section 4).
+
+## Results
+
+| Scenario | Final run | Score | Records |
+|---|---|---|---|
+| Halden Trail (interim) | `01a27efa` | 100 | `ledger/`, `deliveries/`, `conversations/halden-trail__01a27efa…/` |
+| Larkspur Pantry (Final 1) | `01a291a1` | 66 | `ledger/debrief-larkspur-01a291a1.json`, RELEASES.md, RESULTS.md, `checks/larkspur-pantry__01a291a1…/` |
