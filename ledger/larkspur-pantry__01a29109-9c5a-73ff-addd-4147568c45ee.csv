@@ -1,0 +1,28 @@
+id,product_id,order_id,stage,harness,model,tokens,cost_usd,seconds,outcome,commit_sha,note,at
+1,larkspur-pantry,larkspur-order-1,discover,tsion-harness,none,0,0.0,7.375,passed,,Reading the brief and asking the client's people,2026-12-20T01:21:03.401681+00:00
+2,larkspur-pantry,larkspur-order-1,home,tsion-harness,none,0,0.0,5.672,passed,,https://github.com/eval-harnessbot/larkspur-pantry-568c45ee issue #1,2026-12-20T01:21:09.108320+00:00
+3,larkspur-pantry,larkspur-order-1,questions,tsion-harness,none,0,0.0,440.187,passed,,Asking the coding harness's question rounds,2026-12-20T01:28:29.323554+00:00
+4,larkspur-pantry,larkspur-order-1,build,harness-builder,deepseek/deepseek-v4.1-flash,91281,0.03870513,0.015,passed,9f9b7cc96ad0adda7a60155a3445a6d56435d3b6,Coding harness building version 1.0.0,2026-12-20T01:28:29.373055+00:00
+5,larkspur-pantry,larkspur-order-1,examine,examiner,gemini-3.8-flash,9356,0.0,101.734,passed,,24 checks written,2026-12-20T01:30:11.840253+00:00
+6,larkspur-pantry,larkspur-order-1,gate,tsion-harness,none,0,0.0,6.078,failed,9f9b7cc96ad0adda7a60155a3445a6d56435d3b6,Gating commit 9f9b7cc96ad0,2026-12-20T01:30:17.936001+00:00
+7,larkspur-pantry,larkspur-order-1,build,harness-builder,deepseek/deepseek-v4.1-flash,127259,0.05220663,14.297,passed,5a55b8b096c5e60730c1f9b2cf5851505cdb2de1,Coding harness building version 1.0.0,2026-12-20T01:30:32.247745+00:00
+8,larkspur-pantry,larkspur-order-1,examine,examiner,reused,0,0.0,0.015,passed,,"mold unchanged, checks reused",2026-12-20T01:30:32.744300+00:00
+9,larkspur-pantry,larkspur-order-1,gate,tsion-harness,none,0,0.0,13.469,passed,5a55b8b096c5e60730c1f9b2cf5851505cdb2de1,Gating commit 5a55b8b096c5,2026-12-20T01:30:46.224782+00:00
+10,larkspur-pantry,larkspur-order-1,deploy,tsion-harness,none,0,0.0,11.063,passed,5a55b8b096c5e60730c1f9b2cf5851505cdb2de1,pushed 5a55b8b096c5 to https://github.com/eval-harnessbot/larkspur-pantry-568c45ee,2026-12-20T01:30:57.305265+00:00
+11,larkspur-pantry,larkspur-change-1,home,tsion-harness,none,0,0.0,0.796,passed,,https://github.com/eval-harnessbot/larkspur-pantry-568c45ee issue #2,2026-12-20T01:47:58.077781+00:00
+12,larkspur-pantry,larkspur-change-1,build,harness-builder,deepseek/deepseek-v4.1-flash,92041,0.033353618,200.703,passed,bd1310f665e22beb3f4936391bbcba188cc947f8,Coding harness building version 1.1.0,2026-12-20T01:51:18.826762+00:00
+13,larkspur-pantry,larkspur-change-1,examine,examiner,gemini-3.8-flash,9657,0.0,62.234,passed,,24 checks written,2026-12-20T01:52:22.163795+00:00
+14,larkspur-pantry,larkspur-change-1,gate,tsion-harness,none,0,0.0,10.765,failed,bd1310f665e22beb3f4936391bbcba188cc947f8,Gating commit bd1310f665e2,2026-12-20T01:52:32.951038+00:00
+15,larkspur-pantry,larkspur-change-1,build,harness-builder,deepseek/deepseek-v4.1-flash,149365,0.068500808,69.406,passed,39f4d01dcdeb9e6652f9f6f83266450df84e395f,Coding harness building version 1.1.0,2026-12-20T01:53:42.391655+00:00
+16,larkspur-pantry,larkspur-change-1,examine,examiner,reused,0,0.0,0.046,passed,,"mold unchanged, checks reused",2026-12-20T01:53:43.192491+00:00
+17,larkspur-pantry,larkspur-change-1,gate,tsion-harness,none,0,0.0,26.64,failed,39f4d01dcdeb9e6652f9f6f83266450df84e395f,Gating commit 39f4d01dcdeb,2026-12-20T01:54:09.876475+00:00
+18,larkspur-pantry,larkspur-change-1,build,harness-builder,openai/gpt-6.1-terra,190076,0.146055058,95.437,passed,3bd07e2a69baf419922fd680fad981da1be4055f,Coding harness building version 1.1.0,2026-12-20T01:55:45.341131+00:00
+19,larkspur-pantry,larkspur-change-1,examine,examiner,reused,0,0.0,0.0,passed,,"mold unchanged, checks reused",2026-12-20T01:55:45.625477+00:00
+20,larkspur-pantry,larkspur-change-1,gate,tsion-harness,none,0,0.0,25.953,failed,3bd07e2a69baf419922fd680fad981da1be4055f,Gating commit 3bd07e2a69ba,2026-12-20T01:56:11.609068+00:00
+21,larkspur-pantry,larkspur-change-1,build,harness-builder,openai/gpt-6.1-terra,223711,0.194521808,34.844,passed,9140827cd5c4e4502342bd3d2e736ee9a788ad91,Coding harness building version 1.1.0,2026-12-20T01:56:46.483272+00:00
+22,larkspur-pantry,larkspur-change-1,examine,examiner,reused,0,0.0,0.0,passed,,"mold unchanged, checks reused",2026-12-20T01:56:47.339466+00:00
+23,larkspur-pantry,larkspur-change-1,gate,tsion-harness,none,0,0.0,24.843,failed,9140827cd5c4e4502342bd3d2e736ee9a788ad91,Gating commit 9140827cd5c4,2026-12-20T01:57:12.193108+00:00
+24,larkspur-pantry,larkspur-change-1,build,harness-builder,openai/gpt-6.1-terra,257436,0.242853558,34.297,passed,f7f5e5eb2142b3677d45c4457b5a363da8a8a7c2,Coding harness building version 1.1.0,2026-12-20T01:57:46.507933+00:00
+25,larkspur-pantry,larkspur-change-1,examine,examiner,reused,0,0.0,0.0,passed,,"mold unchanged, checks reused",2026-12-20T01:57:46.836707+00:00
+26,larkspur-pantry,larkspur-change-1,gate,tsion-harness,none,0,0.0,13.547,failed,f7f5e5eb2142b3677d45c4457b5a363da8a8a7c2,Gating commit f7f5e5eb2142,2026-12-20T01:58:00.407457+00:00
+27,larkspur-pantry,larkspur-change-1,build,tsion-harness,none,0,0.0,2.015,failed,,Coding harness building version 1.1.0,2026-12-20T01:58:02.441657+00:00

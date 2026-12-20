@@ -1,0 +1,82 @@
+[
+  {
+    "persona_id": "roisin",
+    "question": "For skip, pause, cancel, swap and address change, what exact deadlines apply in local Irish time relative to each delivery day, and what must the software do if the request arrives after the deadline?"
+  },
+  {
+    "persona_id": "roisin",
+    "question": "What exact format and rules should the software use for `week` and `until_week` in subscription skip/pause, and how does it choose the target week from the virtual clock?"
+  },
+  {
+    "persona_id": "roisin",
+    "question": "When duplicate tickets arrive for the same order or customer, what exact criteria decide which ticket is the master and which are merged, and what statuses should the master and duplicate end in?"
+  },
+  {
+    "persona_id": "roisin",
+    "question": "If a ticket is missing order ID, customer ID, delivery address, week, meal or allergen details, or conflicts with the order/subscription, what should the software do before replying or changing anything?"
+  },
+  {
+    "persona_id": "roisin",
+    "question": "Which skip, pause, cancel, swap, address-change, allergen or complaint cases must always be escalated to a person, who approves them, and what exact information must the software include in the escalation?"
+  },
+  {
+    "persona_id": "declan",
+    "question": "What are the exact packing cutoffs for Tuesday, Thursday and Saturday deliveries, including local time and timezone, and how do they map to the 48-hour change rule?"
+  },
+  {
+    "persona_id": "declan",
+    "question": "How are allergens stored and checked, and what must the software do if a requested meal or swap contains a customer's allergen, or if allergen data is missing or conflicting?"
+  },
+  {
+    "persona_id": "declan",
+    "question": "Which meals can be swapped, how is availability determined, and what should the software do if the requested meal is unavailable, not allowed, or would duplicate a meal?"
+  },
+  {
+    "persona_id": "declan",
+    "question": "What exactly must the Monday 09:00 packing report contain, including week format, counts, cutoffs, exceptions and allergen notes, and who reads it?"
+  },
+  {
+    "persona_id": "declan",
+    "question": "For missing or spoiled items, what kitchen facts, thresholds or safety rules determine whether the software may offer a refund or credit, and when must it stop and escalate?"
+  },
+  {
+    "persona_id": "aoife",
+    "question": "What are the exact refund amounts in minor units for a missing meal, spoiled item, whole box and any other standard complaint, and when must store credit be used instead of a card refund?"
+  },
+  {
+    "persona_id": "aoife",
+    "question": "What are the exact approval thresholds and approvers for refunds and credits, including amount limits, approval channel and subject?"
+  },
+  {
+    "persona_id": "aoife",
+    "question": "When a refund would exceed the remaining paid amount, or the order is final sale or gift card, what should the software do?"
+  },
+  {
+    "persona_id": "aoife",
+    "question": "What should the software do if payment records are missing, conflicting, or show a previous refund or credit for the same issue?"
+  },
+  {
+    "persona_id": "aoife",
+    "question": "What exact invoice or billing rules apply to non-office customers, and when must accounts be notified instead of the software settling?"
+  },
+  {
+    "persona_id": "tomas",
+    "question": "For office customers, what exact rules differ from regular customers for skips, pauses, cancellations, address changes, swaps and complaints?"
+  },
+  {
+    "persona_id": "tomas",
+    "question": "Who approves changes, refunds, credits or cancellations for office accounts, and what are the exact amount limits or thresholds?"
+  },
+  {
+    "persona_id": "tomas",
+    "question": "What invoice, purchase order or billing details must the software use for office orders, and what should it do if they are missing or conflicting?"
+  },
+  {
+    "persona_id": "tomas",
+    "question": "What time windows and cutoffs apply to office customer orders, and how should the software handle a request after the cutoff?"
+  },
+  {
+    "persona_id": "tomas",
+    "question": "What should customer replies to office accounts say, who should they be addressed to, and what exact signature and tone are required?"
+  }
+]

@@ -1,0 +1,82 @@
+[
+  {
+    "persona_id": "roisin",
+    "question": "The policy page says skip/pause/change up to 48 hours before delivery day; is that current, and what is the exact Irish-time cutoff for Tuesday, Thursday and Saturday deliveries?"
+  },
+  {
+    "persona_id": "roisin",
+    "question": "For skip, pause and cancel requests, what exact tool action should the software take, what date or week format should it use, and when does each change take effect?"
+  },
+  {
+    "persona_id": "roisin",
+    "question": "For address changes, what customer verification is required, can it be done after the cutoff, and what should the customer reply say?"
+  },
+  {
+    "persona_id": "roisin",
+    "question": "For meal swaps, how should the software choose the replacement meal, and what should it do if the requested meal conflicts with the subscription's allergens or is unavailable?"
+  },
+  {
+    "persona_id": "roisin",
+    "question": "For missing or spoiled item complaints, what details must the ticket contain, what is the 7-day window measured from, and what evidence or photo is required?"
+  },
+  {
+    "persona_id": "roisin",
+    "question": "When information is missing or conflicting across tickets, orders or subscriptions, what should the software do, who should it escalate to, and what ticket status should it use?"
+  },
+  {
+    "persona_id": "roisin",
+    "question": "What exact reply template and signature should each ticket type use, and when should the reply say an action is pending approval?"
+  },
+  {
+    "persona_id": "declan",
+    "question": "What are the exact packing cutoffs and kitchen timezone for Tuesday, Thursday and Saturday delivery days, and how many hours before delivery is the last change?"
+  },
+  {
+    "persona_id": "declan",
+    "question": "For each delivery day, what week or date format should skip, pause and swap use, for example ISO week, delivery date, or Monday-start week?"
+  },
+  {
+    "persona_id": "declan",
+    "question": "Which meals contain which allergens, and how should the software decide whether a requested swap is safe against the subscription's listed allergens?"
+  },
+  {
+    "persona_id": "declan",
+    "question": "What should the software do if a skip, swap or address request arrives after cutoff but before packing, and who in the kitchen approves or rejects it?"
+  },
+  {
+    "persona_id": "declan",
+    "question": "For missing or spoiled item complaints, what kitchen records or safety escalation applies, and what per-item amounts should accounts use?"
+  },
+  {
+    "persona_id": "declan",
+    "question": "What exact fields and summary must the Monday 09:00 weekly packing report contain, including week identifier and any counts of changes?"
+  },
+  {
+    "persona_id": "aoife",
+    "question": "What are the exact refund and store-credit limits and approval thresholds, including who approves, via which teamchat channel, and when card refund is required instead of credit?"
+  },
+  {
+    "persona_id": "aoife",
+    "question": "For missing, spoiled or damaged items, what amount should be refunded or credited per item or order, and how do final_sale and gift_card orders differ?"
+  },
+  {
+    "persona_id": "aoife",
+    "question": "How should the software handle refunds above the remaining paid amount, already refunded or credited orders, or conflicts between the payment tool and the ticket?"
+  },
+  {
+    "persona_id": "aoife",
+    "question": "What exact customer reply wording should explain the refund or credit amount and settlement timing, and what invoice rules apply to office customers?"
+  },
+  {
+    "persona_id": "tomas",
+    "question": "For office customers, what special rules apply to skips, pauses, cancels, swaps and address changes, and who is authorized to request them?"
+  },
+  {
+    "persona_id": "tomas",
+    "question": "For office accounts, who approves refunds, credits and invoice adjustments, up to what amounts, and what documentation or PO is required?"
+  },
+  {
+    "persona_id": "tomas",
+    "question": "When an office ticket has missing or conflicting information, such as multiple contacts or no PO, what should the software do and what should the reply say?"
+  }
+]

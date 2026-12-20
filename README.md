@@ -38,7 +38,7 @@ The relay keeps running and serves every run started from the Sim Hours page. Ru
 | Harness | What it builds | Models |
 |---|---|---|
 | `harness-builder` (`harness/builder.py`) | Apps for clients the harness has no app for, such as Larkspur Pantry. No person steers it | Routed per stage by `harness/routing.json`: DeepSeek V4.1 Flash first, GPT-6.1 Terra as the fallback and for stalled builds, both through OpenRouter |
-| `examiner` (`harness/examiner.py`) | The release checks, from the mold alone. It never sees the code | Gemini 4 Hydrogen, then Gemini 3.8 Flash (free), then GPT-6.1 Terra on OpenRouter |
+| `examiner` (`harness/examiner.py`) | The release checks, from the mold alone. It never sees the code | Gemini 3.8 Flash (free), then GPT-6.1 Terra on OpenRouter. Gemini 4 Hydrogen was dropped after seven HTTP 503s in a row (RESULTS.md) |
 | `tsion-harness` (the pipeline itself) | Nothing. It asks, gates, deploys, switches and records | None |
 | Person-steered (`harness/supervised.py`) | The Halden Trail refund desk (`refund_desk/`) and the contract-check app (`ask_refund/`), written by me with Claude Code | Not routed through the gateway, so their model use is not in the ledger (see CLAIMS.md) |
 
@@ -60,4 +60,4 @@ The main ones are listed here. The full list, each with its evidence, is in [CLA
 
 - Builds, tests and the gate run on the same machine as the harness, not in an isolated sandbox.
 - The examiner decides how many checks to write, and nothing forces at least one check per rule.
-- A build's quality depends on a cheap model, so some builds need retries. Larkspur runs 1 to 3 never went live (RESULTS.md).
+- A build's quality depends on a cheap model, so some builds need retries. Larkspur runs 1 to 6 never reached acceptance. Run 7 did and scored 56, but its app resolved none of its 311 tickets on its own (CLAIMS.md, gaps 3 to 5).
