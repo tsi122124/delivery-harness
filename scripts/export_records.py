@@ -4,6 +4,8 @@
     ledger/model_calls.jsonl                every model call the gateway made (never the prompt)
     deliveries/<scenario>__<run_id>.csv     every delivery: request_id, version, status, time
     conversations/<scenario>__<run_id>/     the Q&A behind each mold, and the molds themselves
+    checks/<scenario>__<run_id>/<version>/  the examiner's checks, its call and the mold hash they came from
+    checks/<scenario>__<run_id>/gates/      the gate's record of every attempt
 
 workdir/ holds the live databases and is not committed. These files are plain copies, so every
 figure in RESULTS.md and CLAIMS.md can be traced to a row here. Run from the repo root:
@@ -62,7 +64,7 @@ def export_run(run: Path) -> str:
         write_csv(ROOT / "ledger" / f"{name}.csv", ledger, list(ledger[0]))
     deliveries = [delivery_record(row) for row in rows(db, "SELECT * FROM deliveries ORDER BY created_at")]
     write_csv(ROOT / "deliveries" / f"{name}.csv", deliveries, DELIVERY_FIELDS)
-    copied = 0
+    copied = gate_files = 0
     for product in (run / "products").iterdir() if (run / "products").exists() else []:
         for pattern in MOLD_RECORDS:
             for source in product.glob(pattern):
@@ -70,7 +72,15 @@ def export_run(run: Path) -> str:
                 target.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(source, target)
                 copied += 1
-    return f"{name}: {len(ledger)} stage runs, {len(deliveries)} deliveries, {copied} discovery files"
+        for folder in ("checks", "gates"):
+            for source in (product / folder).rglob("*") if (product / folder).exists() else []:
+                if source.is_file():
+                    target = ROOT / "checks" / name / source.relative_to(product / "checks" if folder == "checks" else product)
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(source, target)
+                    gate_files += 1
+    return (f"{name}: {len(ledger)} stage runs, {len(deliveries)} deliveries, {copied} discovery files, "
+            f"{gate_files} check and gate files")
 
 
 def main() -> None:
