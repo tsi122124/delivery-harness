@@ -1,0 +1,13 @@
+id,product_id,order_id,stage,harness,model,tokens,cost_usd,seconds,outcome,commit_sha,note,at
+1,larkspur-pantry,larkspur-order-1,discover,tsion-harness,none,0,0.0,8.844,passed,,Reading the brief and asking the client's people,2026-12-20T04:06:49.157069+00:00
+2,larkspur-pantry,larkspur-order-1,home,tsion-harness,none,0,0.0,6.375,passed,,https://github.com/eval-harnessbot/larkspur-pantry-13ecdb50 issue #1,2026-12-20T04:06:55.570281+00:00
+3,larkspur-pantry,larkspur-order-1,questions,tsion-harness,none,0,0.0,348.156,passed,,Asking the coding harness's question rounds,2026-12-20T04:12:43.746643+00:00
+4,larkspur-pantry,larkspur-order-1,build,harness-builder,deepseek/deepseek-v4.1-flash,170628,0.075439335,0.125,passed,16e08e21288826d2dd6f458cce858117c3f5199c,Coding harness building version 1.0.0,2026-12-20T04:12:43.893190+00:00
+5,larkspur-pantry,larkspur-order-1,examine,examiner,gemini-3.8-flash,16922,0.0,272.641,passed,,23 checks written,2026-12-20T04:17:17.006636+00:00
+6,larkspur-pantry,larkspur-order-1,gate,tsion-harness,none,0,0.0,6.468,passed,16e08e21288826d2dd6f458cce858117c3f5199c,Gating commit 16e08e212888,2026-12-20T04:17:23.490534+00:00
+7,larkspur-pantry,larkspur-order-1,deploy,tsion-harness,none,0,0.0,56.0,passed,16e08e21288826d2dd6f458cce858117c3f5199c,pushed 16e08e212888 to https://github.com/eval-harnessbot/larkspur-pantry-13ecdb50,2026-12-20T04:18:19.501955+00:00
+8,larkspur-pantry,larkspur-change-1,home,tsion-harness,none,0,0.0,0.875,passed,,https://github.com/eval-harnessbot/larkspur-pantry-13ecdb50 issue #2,2026-12-20T04:35:01.631713+00:00
+9,larkspur-pantry,larkspur-change-1,build,harness-builder,deepseek/deepseek-v4.1-flash,94850,0.034329311,145.078,passed,1bf772e914045e4627e0dcc3fcea9f1e5c6a18e1,Coding harness building version 1.1.0,2026-12-20T04:37:26.763835+00:00
+10,larkspur-pantry,larkspur-change-1,examine,examiner,gemini-3.8-flash,19937,0.0,104.671,passed,,30 checks written,2026-12-20T04:39:11.941412+00:00
+11,larkspur-pantry,larkspur-change-1,gate,tsion-harness,none,0,0.0,8.204,passed,1bf772e914045e4627e0dcc3fcea9f1e5c6a18e1,Gating commit 1bf772e91404,2026-12-20T04:39:20.153307+00:00
+12,larkspur-pantry,larkspur-change-1,switch,tsion-harness,none,0,0.0,8.094,passed,1bf772e914045e4627e0dcc3fcea9f1e5c6a18e1,pushed 1bf772e91404 to https://github.com/eval-harnessbot/larkspur-pantry-13ecdb50,2026-12-20T04:39:28.278141+00:00

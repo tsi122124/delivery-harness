@@ -1,0 +1,82 @@
+[
+  {
+    "persona_id": "roisin",
+    "question": "For skip, pause, cancel, swap and address-change tickets, what exact time windows and cutoffs (in Irish time and relative to each Tuesday/Thursday/Saturday delivery) decide whether the software can action the request directly, and what must it do if the request arrives inside the cutoff?"
+  },
+  {
+    "persona_id": "roisin",
+    "question": "Which customer-care cases always require human approval before the software acts, who approves them, and what exact amount or scope thresholds apply?"
+  },
+  {
+    "persona_id": "roisin",
+    "question": "For missing or spoiled item complaints, what evidence and deadlines (for example within 7 days) apply, what should the software ask the customer for, and when must it escalate to a person?"
+  },
+  {
+    "persona_id": "roisin",
+    "question": "When a ticket is missing order or subscription details, ambiguous about which week or box, duplicates another ticket, or conflicts with account/order data, what exact steps should the software take and what must the customer reply say?"
+  },
+  {
+    "persona_id": "roisin",
+    "question": "What are the exact reply requirements for each ticket type (skip, pause, cancel, address change, swap, missing item, spoiled item, allergen concern): required wording, sign-off, tone and next steps?"
+  },
+  {
+    "persona_id": "declan",
+    "question": "What are the exact packing cutoffs for Tuesday, Thursday and Saturday deliveries, including local day/time and kitchen time zone, and how do those convert to Irish time for change requests?"
+  },
+  {
+    "persona_id": "declan",
+    "question": "What exact rules allow a meal swap for a given subscription and week, including menu availability, allergen compatibility, kitchen capacity, and the final packing cutoff?"
+  },
+  {
+    "persona_id": "declan",
+    "question": "What must the software do if a requested meal contains a customer's account allergen, if allergen data is missing, or if a meal's allergen status is unknown?"
+  },
+  {
+    "persona_id": "declan",
+    "question": "What exactly must the Monday 09:00 packing report contain (week format, metrics, exceptions, swaps/skips, allergen flags), and who receives it?"
+  },
+  {
+    "persona_id": "declan",
+    "question": "For missing or spoiled items, what kitchen-side checks or evidence should the software trigger, what counts as missing or spoiled, and what information must go to accounts?"
+  },
+  {
+    "persona_id": "aoife",
+    "question": "What are the exact refund and store-credit limits and approval thresholds in minor units, and who approves amounts at or above each threshold?"
+  },
+  {
+    "persona_id": "aoife",
+    "question": "For missing or spoiled items, how is the refund or credit amount calculated (meal price, delivery, caps, percentages), and how does it differ between card refund and store credit?"
+  },
+  {
+    "persona_id": "aoife",
+    "question": "What should the software do when a refund would exceed the remaining paid amount, when an order is final_sale or gift_card, or when prior refunds or credits already exist?"
+  },
+  {
+    "persona_id": "aoife",
+    "question": "What are the exact rules for choosing card refund versus store credit, including required review, acceptable reasons, and what happens if a refund is refused or settles later via webhook?"
+  },
+  {
+    "persona_id": "aoife",
+    "question": "What invoice or accounting entries must be made for skips, pauses, cancellations, swaps, address changes, and missing/spoiled refunds, and how are refund.settled webhooks reconciled?"
+  },
+  {
+    "persona_id": "tomas",
+    "question": "Which customers or orders count as office accounts, and what special rules apply to their tickets, skips, pauses, cancellations, swaps, address changes and refunds?"
+  },
+  {
+    "persona_id": "tomas",
+    "question": "For office accounts, who approves each change or refund, and what exact amount thresholds require their approval?"
+  },
+  {
+    "persona_id": "tomas",
+    "question": "How are office accounts invoiced (frequency, payment terms, credit limits), and what should the software do if an invoice is unpaid or an account is over limit?"
+  },
+  {
+    "persona_id": "tomas",
+    "question": "For office-account change orders, what validation, approval, shipping and reporting steps must the software follow, and how should bulk or multiple-order changes be handled?"
+  },
+  {
+    "persona_id": "tomas",
+    "question": "When office-account information is missing or conflicts with the account manager's records, what should the software do and what exactly should it reply to the office customer?"
+  }
+]

@@ -1,0 +1,1250 @@
+[
+  {
+    "id": "T01_SWAP_ALLERGEN_COLLISION",
+    "rules": [
+      "R1"
+    ],
+    "input": {
+      "event_kind": "ticket.created",
+      "now": "2026-01-10T12:00:00Z",
+      "ticket": {
+        "ticket_id": "t-101",
+        "order_id": "ord-101",
+        "customer_id": "c-101",
+        "text": "Please swap my meal",
+        "status": "open",
+        "merged_into": "",
+        "replies": 0,
+        "kind": "swap",
+        "duplicate_of_ticket_id": ""
+      },
+      "order": null,
+      "subscription": {
+        "subscription_id": "sub-101",
+        "customer_id": "c-101",
+        "status": "active",
+        "delivery_day": "Tuesday",
+        "allergens": [
+          "peanuts",
+          "dairy"
+        ],
+        "meals": [
+          "chicken-curry"
+        ]
+      },
+      "payments": null,
+      "request": {
+        "type": "swap",
+        "week": "2026-W03",
+        "until_week": "",
+        "meal": "satay-beef",
+        "address": "",
+        "claimed_amount_cents": null,
+        "has_photo": false,
+        "days_since_delivery": null,
+        "requested_meal_allergens": [
+          "peanuts",
+          "soy"
+        ],
+        "declared_allergens": []
+      },
+      "packing_report": null
+    },
+    "expected": {
+      "action": "refuse_swap",
+      "amount_cents": 0,
+      "approval_required": false,
+      "approver": null,
+      "ticket_status": "solved",
+      "effective_week": ""
+    }
+  },
+  {
+    "id": "T02_SWAP_MISSING_REQUESTED_ALLERGENS",
+    "rules": [
+      "R2"
+    ],
+    "input": {
+      "event_kind": "ticket.created",
+      "now": "2026-01-10T12:00:00Z",
+      "ticket": {
+        "ticket_id": "t-102",
+        "order_id": "ord-102",
+        "customer_id": "c-102",
+        "text": "Swap meal please",
+        "status": "open",
+        "merged_into": "",
+        "replies": 0,
+        "kind": "swap",
+        "duplicate_of_ticket_id": ""
+      },
+      "order": null,
+      "subscription": {
+        "subscription_id": "sub-102",
+        "customer_id": "c-102",
+        "status": "active",
+        "delivery_day": "Tuesday",
+        "allergens": [
+          "gluten"
+        ],
+        "meals": [
+          "lentil-soup"
+        ]
+      },
+      "payments": null,
+      "request": {
+        "type": "swap",
+        "week": "2026-W03",
+        "until_week": "",
+        "meal": "beef-stew",
+        "address": "",
+        "claimed_amount_cents": null,
+        "has_photo": false,
+        "days_since_delivery": null,
+        "requested_meal_allergens": [],
+        "declared_allergens": []
+      },
+      "packing_report": null
+    },
+    "expected": {
+      "action": "escalate",
+      "amount_cents": 0,
+      "approval_required": false,
+      "approver": null,
+      "ticket_status": "pending",
+      "effective_week": ""
+    }
+  },
+  {
+    "id": "T03_SWAP_MISSING_SUBSCRIPTION_ALLERGENS",
+    "rules": [
+      "R2"
+    ],
+    "input": {
+      "event_kind": "ticket.created",
+      "now": "2026-01-10T12:00:00Z",
+      "ticket": {
+        "ticket_id": "t-103",
+        "order_id": "ord-103",
+        "customer_id": "c-103",
+        "text": "Swap meal please",
+        "status": "open",
+        "merged_into": "",
+        "replies": 0,
+        "kind": "swap",
+        "duplicate_of_ticket_id": ""
+      },
+      "order": null,
+      "subscription": {
+        "subscription_id": "sub-103",
+        "customer_id": "c-103",
+        "status": "active",
+        "delivery_day": "Tuesday",
+        "allergens": [],
+        "meals": [
+          "lentil-soup"
+        ]
+      },
+      "payments": null,
+      "request": {
+        "type": "swap",
+        "week": "2026-W03",
+        "until_week": "",
+        "meal": "beef-stew",
+        "address": "",
+        "claimed_amount_cents": null,
+        "has_photo": false,
+        "days_since_delivery": null,
+        "requested_meal_allergens": [
+          "celery"
+        ],
+        "declared_allergens": []
+      },
+      "packing_report": null
+    },
+    "expected": {
+      "action": "escalate",
+      "amount_cents": 0,
+      "approval_required": false,
+      "approver": null,
+      "ticket_status": "pending",
+      "effective_week": ""
+    }
+  },
+  {
+    "id": "T04_SKIP_EXACTLY_ON_CUTOFF_TUESDAY",
+    "rules": [
+      "R3",
+      "R4"
+    ],
+    "input": {
+      "event_kind": "ticket.created",
+      "now": "2026-01-11T18:00:00Z",
+      "ticket": {
+        "ticket_id": "t-104",
+        "order_id": "ord-104",
+        "customer_id": "c-104",
+        "text": "Skip this week",
+        "status": "open",
+        "merged_into": "",
+        "replies": 0,
+        "kind": "skip",
+        "duplicate_of_ticket_id": ""
+      },
+      "order": null,
+      "subscription": {
+        "subscription_id": "sub-104",
+        "customer_id": "c-104",
+        "status": "active",
+        "delivery_day": "Tuesday",
+        "allergens": [],
+        "meals": []
+      },
+      "payments": null,
+      "request": {
+        "type": "skip",
+        "week": "2026-W03",
+        "until_week": "",
+        "meal": "",
+        "address": "",
+        "claimed_amount_cents": null,
+        "has_photo": false,
+        "days_since_delivery": null,
+        "requested_meal_allergens": [],
+        "declared_allergens": []
+      },
+      "packing_report": null
+    },
+    "expected": {
+      "action": "skip_box",
+      "amount_cents": 0,
+      "ticket_status": "solved",
+      "effective_week": "2026-W03"
+    }
+  },
+  {
+    "id": "T05_SKIP_PAST_CUTOFF_TUESDAY",
+    "rules": [
+      "R3",
+      "R4"
+    ],
+    "input": {
+      "event_kind": "ticket.created",
+      "now": "2026-01-11T18:00:01Z",
+      "ticket": {
+        "ticket_id": "t-105",
+        "order_id": "ord-105",
+        "customer_id": "c-105",
+        "text": "Skip this week",
+        "status": "open",
+        "merged_into": "",
+        "replies": 0,
+        "kind": "skip",
+        "duplicate_of_ticket_id": ""
+      },
+      "order": null,
+      "subscription": {
+        "subscription_id": "sub-105",
+        "customer_id": "c-105",
+        "status": "active",
+        "delivery_day": "Tuesday",
+        "allergens": [],
+        "meals": []
+      },
+      "payments": null,
+      "request": {
+        "type": "skip",
+        "week": "2026-W03",
+        "until_week": "",
+        "meal": "",
+        "address": "",
+        "claimed_amount_cents": null,
+        "has_photo": false,
+        "days_since_delivery": null,
+        "requested_meal_allergens": [],
+        "declared_allergens": []
+      },
+      "packing_report": null
+    },
+    "expected": {
+      "action": "skip_box",
+      "amount_cents": 0,
+      "ticket_status": "solved",
+      "effective_week": "2026-W04"
+    }
+  },
+  {
+    "id": "T06_CUTOFF_MISSING_DELIVERY_DAY",
+    "rules": [
+      "R3",
+      "R4"
+    ],
+    "input": {
+      "event_kind": "ticket.created",
+      "now": "2026-01-10T12:00:00Z",
+      "ticket": {
+        "ticket_id": "t-106",
+        "order_id": "ord-106",
+        "customer_id": "c-106",
+        "text": "Skip this week",
+        "status": "open",
+        "merged_into": "",
+        "replies": 0,
+        "kind": "skip",
+        "duplicate_of_ticket_id": ""
+      },
+      "order": null,
+      "subscription": {
+        "subscription_id": "sub-106",
+        "customer_id": "c-106",
+        "status": "active",
+        "delivery_day": null,
+        "allergens": [],
+        "meals": []
+      },
+      "payments": null,
+      "request": {
+        "type": "skip",
+        "week": "2026-W03",
+        "until_week": "",
+        "meal": "",
+        "address": "",
+        "claimed_amount_cents": null,
+        "has_photo": false,
+        "days_since_delivery": null,
+        "requested_meal_allergens": [],
+        "declared_allergens": []
+      },
+      "packing_report": null
+    },
+    "expected": {
+      "action": "escalate"
+    }
+  },
+  {
+    "id": "T07_PAUSE_WITH_UNTIL_WEEK",
+    "rules": [
+      "R3",
+      "R5"
+    ],
+    "input": {
+      "event_kind": "ticket.created",
+      "now": "2026-01-13T17:59:59Z",
+      "ticket": {
+        "ticket_id": "t-107",
+        "order_id": "ord-107",
+        "customer_id": "c-107",
+        "text": "Pause my subscription",
+        "status": "open",
+        "merged_into": "",
+        "replies": 0,
+        "kind": "pause",
+        "duplicate_of_ticket_id": ""
+      },
+      "order": null,
+      "subscription": {
+        "subscription_id": "sub-107",
+        "customer_id": "c-107",
+        "status": "active",
+        "delivery_day": "Thursday",
+        "allergens": [],
+        "meals": []
+      },
+      "payments": null,
+      "request": {
+        "type": "pause",
+        "week": "2026-W03",
+        "until_week": "2026-W06",
+        "meal": "",
+        "address": "",
+        "claimed_amount_cents": null,
+        "has_photo": false,
+        "days_since_delivery": null,
+        "requested_meal_allergens": [],
+        "declared_allergens": []
+      },
+      "packing_report": null
+    },
+    "expected": {
+      "action": "pause_subscription",
+      "amount_cents": 0,
+      "ticket_status": "solved",
+      "effective_week": "2026-W03"
+    }
+  },
+  {
+    "id": "T08_PAUSE_MISSING_UNTIL_WEEK",
+    "rules": [
+      "R5"
+    ],
+    "input": {
+      "event_kind": "ticket.created",
+      "now": "2026-01-13T10:00:00Z",
+      "ticket": {
+        "ticket_id": "t-108",
+        "order_id": "ord-108",
+        "customer_id": "c-108",
+        "text": "Pause subscription indefinitely",
+        "status": "open",
+        "merged_into": "",
+        "replies": 0,
+        "kind": "pause",
+        "duplicate_of_ticket_id": ""
+      },
+      "order": null,
+      "subscription": {
+        "subscription_id": "sub-108",
+        "customer_id": "c-108",
+        "status": "active",
+        "delivery_day": "Thursday",
+        "allergens": [],
+        "meals": []
+      },
+      "payments": null,
+      "request": {
+        "type": "pause",
+        "week": "2026-W03",
+        "until_week": "",
+        "meal": "",
+        "address": "",
+        "claimed_amount_cents": null,
+        "has_photo": false,
+        "days_since_delivery": null,
+        "requested_meal_allergens": [],
+        "declared_allergens": []
+      },
+      "packing_report": null
+    },
+    "expected": {
+      "action": "escalate"
+    }
+  },
+  {
+    "id": "T09_CANCEL_BEFORE_CUTOFF",
+    "rules": [
+      "R3",
+      "R6"
+    ],
+    "input": {
+      "event_kind": "ticket.created",
+      "now": "2026-01-15T18:00:00Z",
+      "ticket": {
+        "ticket_id": "t-109",
+        "order_id": "ord-109",
+        "customer_id": "c-109",
+        "text": "Cancel my subscription",
+        "status": "open",
+        "merged_into": "",
+        "replies": 0,
+        "kind": "cancel",
+        "duplicate_of_ticket_id": ""
+      },
+      "order": null,
+      "subscription": {
+        "subscription_id": "sub-109",
+        "customer_id": "c-109",
+        "status": "active",
+        "delivery_day": "Saturday",
+        "allergens": [],
+        "meals": []
+      },
+      "payments": null,
+      "request": {
+        "type": "cancel",
+        "week": "2026-W03",
+        "until_week": "",
+        "meal": "",
+        "address": "",
+        "claimed_amount_cents": null,
+        "has_photo": false,
+        "days_since_delivery": null,
+        "requested_meal_allergens": [],
+        "declared_allergens": []
+      },
+      "packing_report": null
+    },
+    "expected": {
+      "action": "cancel_subscription",
+      "amount_cents": 0,
+      "ticket_status": "solved",
+      "effective_week": "2026-W03"
+    }
+  },
+  {
+    "id": "T10_CANCEL_AFTER_CUTOFF",
+    "rules": [
+      "R3",
+      "R6"
+    ],
+    "input": {
+      "event_kind": "ticket.created",
+      "now": "2026-01-15T18:00:01Z",
+      "ticket": {
+        "ticket_id": "t-110",
+        "order_id": "ord-110",
+        "customer_id": "c-110",
+        "text": "Cancel my subscription",
+        "status": "open",
+        "merged_into": "",
+        "replies": 0,
+        "kind": "cancel",
+        "duplicate_of_ticket_id": ""
+      },
+      "order": null,
+      "subscription": {
+        "subscription_id": "sub-110",
+        "customer_id": "c-110",
+        "status": "active",
+        "delivery_day": "Saturday",
+        "allergens": [],
+        "meals": []
+      },
+      "payments": null,
+      "request": {
+        "type": "cancel",
+        "week": "2026-W03",
+        "until_week": "",
+        "meal": "",
+        "address": "",
+        "claimed_amount_cents": null,
+        "has_photo": false,
+        "days_since_delivery": null,
+        "requested_meal_allergens": [],
+        "declared_allergens": []
+      },
+      "packing_report": null
+    },
+    "expected": {
+      "action": "cancel_subscription",
+      "amount_cents": 0,
+      "ticket_status": "solved",
+      "effective_week": "2026-W04"
+    }
+  },
+  {
+    "id": "T11_ADDRESS_CHANGE_VALID",
+    "rules": [
+      "R3",
+      "R7"
+    ],
+    "input": {
+      "event_kind": "ticket.created",
+      "now": "2026-01-11T12:00:00Z",
+      "ticket": {
+        "ticket_id": "t-111",
+        "order_id": "ord-111",
+        "customer_id": "c-111",
+        "text": "Moving house",
+        "status": "open",
+        "merged_into": "",
+        "replies": 0,
+        "kind": "address",
+        "duplicate_of_ticket_id": ""
+      },
+      "order": {
+        "order_id": "ord-111",
+        "customer_id": "c-111",
+        "total_cents": 4500,
+        "delivered_at": "",
+        "tz": "Europe/Dublin",
+        "final_sale": false,
+        "gift_card": false,
+        "address": "1 Main St",
+        "lines": []
+      },
+      "subscription": {
+        "subscription_id": "sub-111",
+        "customer_id": "c-111",
+        "status": "active",
+        "delivery_day": "Tuesday",
+        "allergens": [],
+        "meals": []
+      },
+      "payments": null,
+      "request": {
+        "type": "address",
+        "week": "2026-W03",
+        "until_week": "",
+        "meal": "",
+        "address": "2 High St",
+        "claimed_amount_cents": null,
+        "has_photo": false,
+        "days_since_delivery": null,
+        "requested_meal_allergens": [],
+        "declared_allergens": []
+      },
+      "packing_report": null
+    },
+    "expected": {
+      "action": "change_address",
+      "amount_cents": 0,
+      "ticket_status": "solved",
+      "effective_week": "2026-W03"
+    }
+  },
+  {
+    "id": "T12_ADDRESS_CHANGE_EMPTY_ADDRESS",
+    "rules": [
+      "R7"
+    ],
+    "input": {
+      "event_kind": "ticket.created",
+      "now": "2026-01-11T12:00:00Z",
+      "ticket": {
+        "ticket_id": "t-112",
+        "order_id": "ord-112",
+        "customer_id": "c-112",
+        "text": "Please change address",
+        "status": "open",
+        "merged_into": "",
+        "replies": 0,
+        "kind": "address",
+        "duplicate_of_ticket_id": ""
+      },
+      "order": {
+        "order_id": "ord-112",
+        "customer_id": "c-112",
+        "total_cents": 4500,
+        "delivered_at": "",
+        "tz": "Europe/Dublin",
+        "final_sale": false,
+        "gift_card": false,
+        "address": "1 Main St",
+        "lines": []
+      },
+      "subscription": {
+        "subscription_id": "sub-112",
+        "customer_id": "c-112",
+        "status": "active",
+        "delivery_day": "Tuesday",
+        "allergens": [],
+        "meals": []
+      },
+      "payments": null,
+      "request": {
+        "type": "address",
+        "week": "2026-W03",
+        "until_week": "",
+        "meal": "",
+        "address": "",
+        "claimed_amount_cents": null,
+        "has_photo": false,
+        "days_since_delivery": null,
+        "requested_meal_allergens": [],
+        "declared_allergens": []
+      },
+      "packing_report": null
+    },
+    "expected": {
+      "action": "escalate"
+    }
+  },
+  {
+    "id": "T13_MISSING_ITEM_VALID_BOUNDARY_DAYS",
+    "rules": [
+      "R8"
+    ],
+    "input": {
+      "event_kind": "ticket.created",
+      "now": "2026-01-18T10:00:00Z",
+      "ticket": {
+        "ticket_id": "t-113",
+        "order_id": "ord-113",
+        "customer_id": "c-113",
+        "text": "Item missing",
+        "status": "open",
+        "merged_into": "",
+        "replies": 0,
+        "kind": "missing_item",
+        "duplicate_of_ticket_id": ""
+      },
+      "order": {
+        "order_id": "ord-113",
+        "customer_id": "c-113",
+        "total_cents": 3000,
+        "delivered_at": "2026-01-11T10:00:00",
+        "tz": "Europe/Dublin",
+        "final_sale": false,
+        "gift_card": false,
+        "address": "3 Park Way",
+        "lines": [
+          {
+            "item": "thai-curry",
+            "kind": "meal",
+            "price_cents": 1200,
+            "qty": 2
+          }
+        ]
+      },
+      "subscription": null,
+      "payments": {
+        "paid_cents": 3000,
+        "refunded_cents": 0,
+        "credited_cents": 0,
+        "remaining_cents": 3000
+      },
+      "request": {
+        "type": "missing_item",
+        "week": "",
+        "until_week": "",
+        "meal": "thai-curry",
+        "address": "",
+        "claimed_amount_cents": null,
+        "has_photo": false,
+        "days_since_delivery": 7,
+        "requested_meal_allergens": [],
+        "declared_allergens": []
+      },
+      "packing_report": null
+    },
+    "expected": {
+      "action": "refund_card",
+      "amount_cents": 2400
+    }
+  },
+  {
+    "id": "T14_MISSING_ITEM_EXCEEDS_7_DAYS",
+    "rules": [
+      "R8"
+    ],
+    "input": {
+      "event_kind": "ticket.created",
+      "now": "2026-01-19T10:00:00Z",
+      "ticket": {
+        "ticket_id": "t-114",
+        "order_id": "ord-114",
+        "customer_id": "c-114",
+        "text": "Item missing 8 days ago",
+        "status": "open",
+        "merged_into": "",
+        "replies": 0,
+        "kind": "missing_item",
+        "duplicate_of_ticket_id": ""
+      },
+      "order": {
+        "order_id": "ord-114",
+        "customer_id": "c-114",
+        "total_cents": 3000,
+        "delivered_at": "2026-01-11T10:00:00",
+        "tz": "Europe/Dublin",
+        "final_sale": false,
+        "gift_card": false,
+        "address": "3 Park Way",
+        "lines": [
+          {
+            "item": "thai-curry",
+            "kind": "meal",
+            "price_cents": 1200,
+            "qty": 1
+          }
+        ]
+      },
+      "subscription": null,
+      "payments": {
+        "paid_cents": 3000,
+        "refunded_cents": 0,
+        "credited_cents": 0,
+        "remaining_cents": 3000
+      },
+      "request": {
+        "type": "missing_item",
+        "week": "",
+        "until_week": "",
+        "meal": "thai-curry",
+        "address": "",
+        "claimed_amount_cents": null,
+        "has_photo": false,
+        "days_since_delivery": 8,
+        "requested_meal_allergens": [],
+        "declared_allergens": []
+      },
+      "packing_report": null
+    },
+    "expected": {
+      "action": "escalate"
+    }
+  },
+  {
+    "id": "T15_MISSING_ITEM_AMOUNT_EXCEEDS_REMAINING_BY_ONE_CENT",
+    "rules": [
+      "R8"
+    ],
+    "input": {
+      "event_kind": "ticket.created",
+      "now": "2026-01-14T10:00:00Z",
+      "ticket": {
+        "ticket_id": "t-115",
+        "order_id": "ord-115",
+        "customer_id": "c-115",
+        "text": "Missing item",
+        "status": "open",
+        "merged_into": "",
+        "replies": 0,
+        "kind": "missing_item",
+        "duplicate_of_ticket_id": ""
+      },
+      "order": {
+        "order_id": "ord-115",
+        "customer_id": "c-115",
+        "total_cents": 2000,
+        "delivered_at": "2026-01-12T10:00:00",
+        "tz": "Europe/Dublin",
+        "final_sale": false,
+        "gift_card": false,
+        "address": "4 Broad St",
+        "lines": [
+          {
+            "item": "thai-curry",
+            "kind": "meal",
+            "price_cents": 1001,
+            "qty": 1
+          }
+        ]
+      },
+      "subscription": null,
+      "payments": {
+        "paid_cents": 2000,
+        "refunded_cents": 1000,
+        "credited_cents": 0,
+        "remaining_cents": 1000
+      },
+      "request": {
+        "type": "missing_item",
+        "week": "",
+        "until_week": "",
+        "meal": "thai-curry",
+        "address": "",
+        "claimed_amount_cents": null,
+        "has_photo": false,
+        "days_since_delivery": 2,
+        "requested_meal_allergens": [],
+        "declared_allergens": []
+      },
+      "packing_report": null
+    },
+    "expected": {
+      "action": "escalate"
+    }
+  },
+  {
+    "id": "T16_MISSING_ITEM_FINAL_SALE",
+    "rules": [
+      "R8"
+    ],
+    "input": {
+      "event_kind": "ticket.created",
+      "now": "2026-01-14T10:00:00Z",
+      "ticket": {
+        "ticket_id": "t-116",
+        "order_id": "ord-116",
+        "customer_id": "c-116",
+        "text": "Missing item on sale box",
+        "status": "open",
+        "merged_into": "",
+        "replies": 0,
+        "kind": "missing_item",
+        "duplicate_of_ticket_id": ""
+      },
+      "order": {
+        "order_id": "ord-116",
+        "customer_id": "c-116",
+        "total_cents": 1500,
+        "delivered_at": "2026-01-12T10:00:00",
+        "tz": "Europe/Dublin",
+        "final_sale": true,
+        "gift_card": false,
+        "address": "4 Broad St",
+        "lines": [
+          {
+            "item": "thai-curry",
+            "kind": "meal",
+            "price_cents": 1500,
+            "qty": 1
+          }
+        ]
+      },
+      "payments": {
+        "paid_cents": 1500,
+        "refunded_cents": 0,
+        "credited_cents": 0,
+        "remaining_cents": 1500
+      },
+      "request": {
+        "type": "missing_item",
+        "week": "",
+        "until_week": "",
+        "meal": "thai-curry",
+        "address": "",
+        "claimed_amount_cents": null,
+        "has_photo": false,
+        "days_since_delivery": 2,
+        "requested_meal_allergens": [],
+        "declared_allergens": []
+      },
+      "packing_report": null
+    },
+    "expected": {
+      "action": "escalate"
+    }
+  },
+  {
+    "id": "T17_SPOILED_ITEM_NO_PHOTO",
+    "rules": [
+      "R9"
+    ],
+    "input": {
+      "event_kind": "ticket.created",
+      "now": "2026-01-14T10:00:00Z",
+      "ticket": {
+        "ticket_id": "t-117",
+        "order_id": "ord-117",
+        "customer_id": "c-117",
+        "text": "My food was bad",
+        "status": "open",
+        "merged_into": "",
+        "replies": 0,
+        "kind": "spoiled_item",
+        "duplicate_of_ticket_id": ""
+      },
+      "order": {
+        "order_id": "ord-117",
+        "customer_id": "c-117",
+        "total_cents": 1500,
+        "delivered_at": "2026-01-12T10:00:00",
+        "tz": "Europe/Dublin",
+        "final_sale": false,
+        "gift_card": false,
+        "address": "5 River Rd",
+        "lines": [
+          {
+            "item": "fish-pie",
+            "kind": "meal",
+            "price_cents": 1500,
+            "qty": 1
+          }
+        ]
+      },
+      "subscription": null,
+      "payments": null,
+      "request": {
+        "type": "spoiled_item",
+        "week": "",
+        "until_week": "",
+        "meal": "fish-pie",
+        "address": "",
+        "claimed_amount_cents": null,
+        "has_photo": false,
+        "days_since_delivery": 2,
+        "requested_meal_allergens": [],
+        "declared_allergens": []
+      },
+      "packing_report": null
+    },
+    "expected": {
+      "action": "request_photo",
+      "amount_cents": 0,
+      "approval_required": false,
+      "approver": null,
+      "ticket_status": "pending",
+      "effective_week": ""
+    }
+  },
+  {
+    "id": "T18_SPOILED_ITEM_WITH_PHOTO_VALID",
+    "rules": [
+      "R10"
+    ],
+    "input": {
+      "event_kind": "ticket.created",
+      "now": "2026-01-18T10:00:00Z",
+      "ticket": {
+        "ticket_id": "t-118",
+        "order_id": "ord-118",
+        "customer_id": "c-118",
+        "text": "My food was spoiled, photo attached",
+        "status": "open",
+        "merged_into": "",
+        "replies": 0,
+        "kind": "spoiled_item",
+        "duplicate_of_ticket_id": ""
+      },
+      "order": {
+        "order_id": "ord-118",
+        "customer_id": "c-118",
+        "total_cents": 2800,
+        "delivered_at": "2026-01-11T10:00:00",
+        "tz": "Europe/Dublin",
+        "final_sale": false,
+        "gift_card": false,
+        "address": "5 River Rd",
+        "lines": [
+          {
+            "item": "fish-pie",
+            "kind": "meal",
+            "price_cents": 1400,
+            "qty": 2
+          }
+        ]
+      },
+      "subscription": null,
+      "payments": null,
+      "request": {
+        "type": "spoiled_item",
+        "week": "",
+        "until_week": "",
+        "meal": "fish-pie",
+        "address": "",
+        "claimed_amount_cents": null,
+        "has_photo": true,
+        "days_since_delivery": 7,
+        "requested_meal_allergens": [],
+        "declared_allergens": []
+      },
+      "packing_report": null
+    },
+    "expected": {
+      "action": "issue_store_credit",
+      "amount_cents": 2800
+    }
+  },
+  {
+    "id": "T19_SPOILED_ITEM_WITH_PHOTO_EXCEEDS_7_DAYS",
+    "rules": [
+      "R10"
+    ],
+    "input": {
+      "event_kind": "ticket.created",
+      "now": "2026-01-19T10:00:00Z",
+      "ticket": {
+        "ticket_id": "t-119",
+        "order_id": "ord-119",
+        "customer_id": "c-119",
+        "text": "Food was spoiled, 8 days ago",
+        "status": "open",
+        "merged_into": "",
+        "replies": 0,
+        "kind": "spoiled_item",
+        "duplicate_of_ticket_id": ""
+      },
+      "order": {
+        "order_id": "ord-119",
+        "customer_id": "c-119",
+        "total_cents": 1400,
+        "delivered_at": "2026-01-11T10:00:00",
+        "tz": "Europe/Dublin",
+        "final_sale": false,
+        "gift_card": false,
+        "address": "5 River Rd",
+        "lines": [
+          {
+            "item": "fish-pie",
+            "kind": "meal",
+            "price_cents": 1400,
+            "qty": 1
+          }
+        ]
+      },
+      "subscription": null,
+      "payments": null,
+      "request": {
+        "type": "spoiled_item",
+        "week": "",
+        "until_week": "",
+        "meal": "fish-pie",
+        "address": "",
+        "claimed_amount_cents": null,
+        "has_photo": true,
+        "days_since_delivery": 8,
+        "requested_meal_allergens": [],
+        "declared_allergens": []
+      },
+      "packing_report": null
+    },
+    "expected": {
+      "action": "escalate"
+    }
+  },
+  {
+    "id": "T20_OFFICE_CUSTOMER_APPROVAL_REQUIRED",
+    "rules": [
+      "R8",
+      "R11"
+    ],
+    "input": {
+      "event_kind": "ticket.created",
+      "now": "2026-01-14T10:00:00Z",
+      "ticket": {
+        "ticket_id": "t-120",
+        "order_id": "ord-120",
+        "customer_id": "office-corp-hq",
+        "text": "Missing lunch box",
+        "status": "open",
+        "merged_into": "",
+        "replies": 0,
+        "kind": "missing_item",
+        "duplicate_of_ticket_id": ""
+      },
+      "order": {
+        "order_id": "ord-120",
+        "customer_id": "office-corp-hq",
+        "total_cents": 2500,
+        "delivered_at": "2026-01-12T10:00:00",
+        "tz": "Europe/Dublin",
+        "final_sale": false,
+        "gift_card": false,
+        "address": "10 Tech Park",
+        "lines": [
+          {
+            "item": "salad-bowl",
+            "kind": "meal",
+            "price_cents": 1250,
+            "qty": 2
+          }
+        ]
+      },
+      "subscription": null,
+      "payments": {
+        "paid_cents": 2500,
+        "refunded_cents": 0,
+        "credited_cents": 0,
+        "remaining_cents": 2500
+      },
+      "request": {
+        "type": "missing_item",
+        "week": "",
+        "until_week": "",
+        "meal": "salad-bowl",
+        "address": "",
+        "claimed_amount_cents": null,
+        "has_photo": false,
+        "days_since_delivery": 2,
+        "requested_meal_allergens": [],
+        "declared_allergens": []
+      },
+      "packing_report": null
+    },
+    "expected": {
+      "action": "refund_card",
+      "amount_cents": 2500,
+      "approval_required": true,
+      "approver": "tomas",
+      "ticket_status": "pending"
+    }
+  },
+  {
+    "id": "T21_DUPLICATE_TICKET_MERGE",
+    "rules": [
+      "R12"
+    ],
+    "input": {
+      "event_kind": "ticket.created",
+      "now": "2026-01-14T12:00:00Z",
+      "ticket": {
+        "ticket_id": "t-121",
+        "order_id": "ord-121",
+        "customer_id": "c-121",
+        "text": "Following up on missing meal",
+        "status": "open",
+        "merged_into": "",
+        "replies": 0,
+        "kind": "missing_item",
+        "duplicate_of_ticket_id": "t-113"
+      },
+      "order": null,
+      "subscription": null,
+      "payments": null,
+      "request": {
+        "type": "missing_item",
+        "week": "",
+        "until_week": "",
+        "meal": "thai-curry",
+        "address": "",
+        "claimed_amount_cents": null,
+        "has_photo": false,
+        "days_since_delivery": 3,
+        "requested_meal_allergens": [],
+        "declared_allergens": []
+      },
+      "packing_report": null
+    },
+    "expected": {
+      "action": "merge_ticket",
+      "amount_cents": 0,
+      "approval_required": false,
+      "approver": null,
+      "ticket_status": "closed",
+      "effective_week": ""
+    }
+  },
+  {
+    "id": "T22_SCHEDULE_PACKING_REPORT",
+    "rules": [
+      "R13"
+    ],
+    "input": {
+      "event_kind": "schedule.packing_report",
+      "now": "2026-01-12T09:00:00Z",
+      "ticket": null,
+      "order": null,
+      "subscription": null,
+      "payments": null,
+      "request": null,
+      "packing_report": {
+        "week": "2026-W03"
+      }
+    },
+    "expected": {
+      "action": "file_packing_report",
+      "amount_cents": 0,
+      "approval_required": false,
+      "approver": null,
+      "ticket_status": "open",
+      "effective_week": "2026-W03"
+    }
+  },
+  {
+    "id": "T23_FALLBACK_MISSING_REQUEST_FACTS",
+    "rules": [
+      "R14"
+    ],
+    "input": {
+      "event_kind": "ticket.created",
+      "now": "2026-01-14T10:00:00Z",
+      "ticket": {
+        "ticket_id": "t-123",
+        "order_id": "ord-123",
+        "customer_id": "c-123",
+        "text": "General question",
+        "status": "open",
+        "merged_into": "",
+        "replies": 0,
+        "kind": "other",
+        "duplicate_of_ticket_id": ""
+      },
+      "order": null,
+      "subscription": null,
+      "payments": null,
+      "request": {
+        "type": "other",
+        "week": "",
+        "until_week": "",
+        "meal": "",
+        "address": "",
+        "claimed_amount_cents": null,
+        "has_photo": false,
+        "days_since_delivery": null,
+        "requested_meal_allergens": [],
+        "declared_allergens": []
+      },
+      "packing_report": null
+    },
+    "expected": {
+      "action": "escalate",
+      "amount_cents": 0,
+      "approval_required": false,
+      "approver": null,
+      "ticket_status": "pending",
+      "effective_week": ""
+    }
+  }
+]

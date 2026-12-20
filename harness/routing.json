@@ -61,7 +61,7 @@
   "changes": [
     {"date": "2026-12-18", "change": "First routing table: examiner on free Gemini, paid key as last fallback.",
      "reason": "The paid key has a 3 USD limit for the rest of the week. Free tiers cover the examiner's one or two calls per release.",
-     "measured_effect": "Not measured yet."},
+     "measured_effect": "Every Sim Hours examine row in the Larkspur ledgers costs 0.0 USD: Gemini 3.8 Flash wrote all checks (ledger/larkspur-pantry__*.csv). The one paid examiner call was the offline pre-flight preflight-larkspur-1, 0.044668 USD (ledger/model_calls.jsonl)."},
     {"date": "2026-12-19", "change": "Paid key is OpenRouter. Book OpenRouter's own usage.cost and check the key's limit_remaining before each paid call. Stop at 2.00 USD a week, 0.25 USD a run, 0.15 USD a call. Budget week starts Monday 00:00 UTC.",
      "reason": "The program team's key allows 3 USD a week and resets Monday 03:00 Addis Ababa time. Week 1's costs were list-price estimates and my guard could not see spend outside it; the provider's own figures fix both. The 1.00 USD left under the cap covers surprises this week.",
      "measured_effect": "Before any paid call: OpenRouter reported limit 3, limit_remaining 3, usage 0 (GET /api/v1/key, 2026-12-19)."},
