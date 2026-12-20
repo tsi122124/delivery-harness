@@ -1,0 +1,742 @@
+{
+  "release": "workdir/runs/01a28f4d-28e7-7634-9745-9556fb9e10df/products/larkspur-pantry/releases/1.0.0/try-1",
+  "package": "app_larkspur_pantry",
+  "bugs": [
+    {
+      "bug": 0,
+      "change": "line 34: 1 became 2",
+      "caught": true,
+      "builder_tests_caught": true,
+      "examiner_caught": true,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 1,
+      "change": "line 52: 10 became 11",
+      "caught": false,
+      "builder_tests_caught": false,
+      "examiner_caught": false,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 2,
+      "change": "line 83: 0 became 1",
+      "caught": true,
+      "builder_tests_caught": true,
+      "examiner_caught": true,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 3,
+      "change": "line 83: 4 became 5",
+      "caught": true,
+      "builder_tests_caught": true,
+      "examiner_caught": true,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 4,
+      "change": "line 84: 6 became 7",
+      "caught": true,
+      "builder_tests_caught": true,
+      "examiner_caught": true,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 5,
+      "change": "line 84: 8 became 9",
+      "caught": false,
+      "builder_tests_caught": false,
+      "examiner_caught": false,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 6,
+      "change": "line 85: 1 became 2",
+      "caught": false,
+      "builder_tests_caught": false,
+      "examiner_caught": false,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 7,
+      "change": "line 90: False became True",
+      "caught": false,
+      "builder_tests_caught": false,
+      "examiner_caught": false,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 8,
+      "change": "line 92: != became ==",
+      "caught": true,
+      "builder_tests_caught": true,
+      "examiner_caught": true,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 9,
+      "change": "line 92: 8 became 9",
+      "caught": true,
+      "builder_tests_caught": true,
+      "examiner_caught": true,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 10,
+      "change": "line 92: != became ==",
+      "caught": true,
+      "builder_tests_caught": true,
+      "examiner_caught": true,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 11,
+      "change": "line 92: 4 became 5",
+      "caught": true,
+      "builder_tests_caught": true,
+      "examiner_caught": true,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 12,
+      "change": "line 92: 5 became 6",
+      "caught": true,
+      "builder_tests_caught": true,
+      "examiner_caught": true,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 13,
+      "change": "line 93: False became True",
+      "caught": false,
+      "builder_tests_caught": false,
+      "examiner_caught": false,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 14,
+      "change": "line 96: True became False",
+      "caught": true,
+      "builder_tests_caught": true,
+      "examiner_caught": true,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 15,
+      "change": "line 98: False became True",
+      "caught": false,
+      "builder_tests_caught": false,
+      "examiner_caught": false,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 16,
+      "change": "line 111: 7 became 8",
+      "caught": false,
+      "builder_tests_caught": false,
+      "examiner_caught": false,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 17,
+      "change": "line 120: 1 became 2",
+      "caught": false,
+      "builder_tests_caught": false,
+      "examiner_caught": false,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 18,
+      "change": "line 120: 3 became 4",
+      "caught": false,
+      "builder_tests_caught": false,
+      "examiner_caught": false,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 19,
+      "change": "line 120: 5 became 6",
+      "caught": false,
+      "builder_tests_caught": false,
+      "examiner_caught": false,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 20,
+      "change": "line 122: 2 became 3",
+      "caught": false,
+      "builder_tests_caught": false,
+      "examiner_caught": false,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 21,
+      "change": "line 123: 18 became 19",
+      "caught": false,
+      "builder_tests_caught": false,
+      "examiner_caught": false,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 22,
+      "change": "line 123: 0 became 1",
+      "caught": false,
+      "builder_tests_caught": false,
+      "examiner_caught": false,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 23,
+      "change": "line 138: False became True",
+      "caught": false,
+      "builder_tests_caught": false,
+      "examiner_caught": false,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 24,
+      "change": "line 139: >= became >",
+      "caught": true,
+      "builder_tests_caught": true,
+      "examiner_caught": true,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 25,
+      "change": "line 143: != became ==",
+      "caught": true,
+      "builder_tests_caught": true,
+      "examiner_caught": true,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 26,
+      "change": "line 151: > became >=",
+      "caught": false,
+      "builder_tests_caught": false,
+      "examiner_caught": false,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 27,
+      "change": "line 151: 0 became 1",
+      "caught": false,
+      "builder_tests_caught": false,
+      "examiner_caught": false,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 28,
+      "change": "line 162: True became False",
+      "caught": true,
+      "builder_tests_caught": true,
+      "examiner_caught": true,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 29,
+      "change": "line 168: True became False",
+      "caught": false,
+      "builder_tests_caught": false,
+      "examiner_caught": false,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 30,
+      "change": "line 169: False became True",
+      "caught": true,
+      "builder_tests_caught": true,
+      "examiner_caught": true,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 31,
+      "change": "line 170: True became False",
+      "caught": false,
+      "builder_tests_caught": false,
+      "examiner_caught": false,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 32,
+      "change": "line 178: False became True",
+      "caught": false,
+      "builder_tests_caught": false,
+      "examiner_caught": false,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 33,
+      "change": "line 181: False became True",
+      "caught": false,
+      "builder_tests_caught": false,
+      "examiner_caught": false,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 34,
+      "change": "line 182: <= became <",
+      "caught": true,
+      "builder_tests_caught": true,
+      "examiner_caught": true,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 35,
+      "change": "line 182: 7 became 8",
+      "caught": true,
+      "builder_tests_caught": true,
+      "examiner_caught": true,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 36,
+      "change": "line 204: False became True",
+      "caught": true,
+      "builder_tests_caught": true,
+      "examiner_caught": true,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 37,
+      "change": "line 204: 0 became 1",
+      "caught": true,
+      "builder_tests_caught": true,
+      "examiner_caught": true,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 38,
+      "change": "line 233: True became False",
+      "caught": true,
+      "builder_tests_caught": true,
+      "examiner_caught": true,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 39,
+      "change": "line 235: == became !=",
+      "caught": true,
+      "builder_tests_caught": true,
+      "examiner_caught": true,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 40,
+      "change": "line 236: False became True",
+      "caught": false,
+      "builder_tests_caught": false,
+      "examiner_caught": false,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 41,
+      "change": "line 237: True became False",
+      "caught": true,
+      "builder_tests_caught": true,
+      "examiner_caught": true,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 42,
+      "change": "line 238: False became True",
+      "caught": true,
+      "builder_tests_caught": true,
+      "examiner_caught": true,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 43,
+      "change": "line 259: False became True",
+      "caught": true,
+      "builder_tests_caught": true,
+      "examiner_caught": true,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 44,
+      "change": "line 263: 1 became 2",
+      "caught": true,
+      "builder_tests_caught": true,
+      "examiner_caught": true,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 45,
+      "change": "line 266: 0 became 1",
+      "caught": false,
+      "builder_tests_caught": false,
+      "examiner_caught": false,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 46,
+      "change": "line 282: True became False",
+      "caught": true,
+      "builder_tests_caught": true,
+      "examiner_caught": true,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 47,
+      "change": "line 285: > became >=",
+      "caught": false,
+      "builder_tests_caught": false,
+      "examiner_caught": false,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 48,
+      "change": "line 289: 0 became 1",
+      "caught": false,
+      "builder_tests_caught": false,
+      "examiner_caught": false,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 49,
+      "change": "line 303: 0 became 1",
+      "caught": false,
+      "builder_tests_caught": false,
+      "examiner_caught": false,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 50,
+      "change": "line 319: False became True",
+      "caught": true,
+      "builder_tests_caught": true,
+      "examiner_caught": true,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 51,
+      "change": "line 319: 0 became 1",
+      "caught": true,
+      "builder_tests_caught": true,
+      "examiner_caught": true,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 52,
+      "change": "line 329: 0 became 1",
+      "caught": false,
+      "builder_tests_caught": false,
+      "examiner_caught": false,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 53,
+      "change": "line 334: == became !=",
+      "caught": true,
+      "builder_tests_caught": true,
+      "examiner_caught": true,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 54,
+      "change": "line 345: False became True",
+      "caught": true,
+      "builder_tests_caught": true,
+      "examiner_caught": true,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 55,
+      "change": "line 348: 0 became 1",
+      "caught": false,
+      "builder_tests_caught": false,
+      "examiner_caught": false,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 56,
+      "change": "line 350: True became False",
+      "caught": true,
+      "builder_tests_caught": true,
+      "examiner_caught": true,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 57,
+      "change": "line 353: 0 became 1",
+      "caught": false,
+      "builder_tests_caught": false,
+      "examiner_caught": false,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 58,
+      "change": "line 354: False became True",
+      "caught": false,
+      "builder_tests_caught": false,
+      "examiner_caught": false,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 59,
+      "change": "line 354: 0 became 1",
+      "caught": true,
+      "builder_tests_caught": true,
+      "examiner_caught": true,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 60,
+      "change": "line 360: True became False",
+      "caught": true,
+      "builder_tests_caught": true,
+      "examiner_caught": true,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 61,
+      "change": "line 360: True became False",
+      "caught": true,
+      "builder_tests_caught": true,
+      "examiner_caught": true,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 62,
+      "change": "line 366: < became <=",
+      "caught": true,
+      "builder_tests_caught": true,
+      "examiner_caught": true,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 63,
+      "change": "line 376: True became False",
+      "caught": true,
+      "builder_tests_caught": true,
+      "examiner_caught": true,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 64,
+      "change": "line 377: False became True",
+      "caught": true,
+      "builder_tests_caught": true,
+      "examiner_caught": true,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 65,
+      "change": "line 377: 0 became 1",
+      "caught": true,
+      "builder_tests_caught": true,
+      "examiner_caught": true,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 66,
+      "change": "line 378: True became False",
+      "caught": true,
+      "builder_tests_caught": true,
+      "examiner_caught": true,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 67,
+      "change": "line 378: True became False",
+      "caught": true,
+      "builder_tests_caught": false,
+      "examiner_caught": true,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 68,
+      "change": "line 384: >= became >",
+      "caught": true,
+      "builder_tests_caught": true,
+      "examiner_caught": true,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 69,
+      "change": "line 387: == became !=",
+      "caught": true,
+      "builder_tests_caught": true,
+      "examiner_caught": true,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 70,
+      "change": "line 388: True became False",
+      "caught": true,
+      "builder_tests_caught": true,
+      "examiner_caught": true,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 71,
+      "change": "line 408: != became ==",
+      "caught": true,
+      "builder_tests_caught": true,
+      "examiner_caught": true,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 72,
+      "change": "line 414: False became True",
+      "caught": true,
+      "builder_tests_caught": true,
+      "examiner_caught": false,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 73,
+      "change": "line 422: False became True",
+      "caught": true,
+      "builder_tests_caught": true,
+      "examiner_caught": true,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 74,
+      "change": "line 422: 0 became 1",
+      "caught": true,
+      "builder_tests_caught": true,
+      "examiner_caught": true,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 75,
+      "change": "line 426: == became !=",
+      "caught": true,
+      "builder_tests_caught": true,
+      "examiner_caught": true,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 76,
+      "change": "line 428: == became !=",
+      "caught": true,
+      "builder_tests_caught": true,
+      "examiner_caught": true,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 77,
+      "change": "line 428: == became !=",
+      "caught": true,
+      "builder_tests_caught": true,
+      "examiner_caught": true,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 78,
+      "change": "line 441: False became True",
+      "caught": true,
+      "builder_tests_caught": true,
+      "examiner_caught": true,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 79,
+      "change": "line 441: 0 became 1",
+      "caught": true,
+      "builder_tests_caught": true,
+      "examiner_caught": true,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 80,
+      "change": "line 446: == became !=",
+      "caught": true,
+      "builder_tests_caught": true,
+      "examiner_caught": true,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 81,
+      "change": "line 447: False became True",
+      "caught": true,
+      "builder_tests_caught": true,
+      "examiner_caught": true,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 82,
+      "change": "line 447: 0 became 1",
+      "caught": true,
+      "builder_tests_caught": true,
+      "examiner_caught": true,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 83,
+      "change": "line 448: == became !=",
+      "caught": true,
+      "builder_tests_caught": true,
+      "examiner_caught": true,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 84,
+      "change": "line 453: False became True",
+      "caught": true,
+      "builder_tests_caught": true,
+      "examiner_caught": true,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 85,
+      "change": "line 466: < became <=",
+      "caught": false,
+      "builder_tests_caught": false,
+      "examiner_caught": false,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 86,
+      "change": "line 466: 0 became 1",
+      "caught": false,
+      "builder_tests_caught": false,
+      "examiner_caught": false,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 87,
+      "change": "line 467: 0 became 1",
+      "caught": true,
+      "builder_tests_caught": true,
+      "examiner_caught": true,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 88,
+      "change": "line 470: False became True",
+      "caught": true,
+      "builder_tests_caught": true,
+      "examiner_caught": true,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 89,
+      "change": "line 478: == became !=",
+      "caught": true,
+      "builder_tests_caught": true,
+      "examiner_caught": true,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 90,
+      "change": "line 480: == became !=",
+      "caught": true,
+      "builder_tests_caught": true,
+      "examiner_caught": true,
+      "examiner_failed_checks": []
+    },
+    {
+      "bug": 91,
+      "change": "line 482: == became !=",
+      "caught": true,
+      "builder_tests_caught": true,
+      "examiner_caught": true,
+      "examiner_failed_checks": []
+    }
+  ]
+}

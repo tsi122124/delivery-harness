@@ -1,0 +1,82 @@
+[
+  {
+    "persona_id": "roisin",
+    "question": "For each ticket type\u2014skip, pause, cancel, address change, meal swap, missing/spoiled complaint\u2014what exact eligibility rule and effective date must the software use (e.g. next box vs later week), and which require human review before acting?"
+  },
+  {
+    "persona_id": "roisin",
+    "question": "What is the exact same-day sort deadline for tickets, and what priority order applies when several tickets affect the same order or the same delivery cutoff?"
+  },
+  {
+    "persona_id": "roisin",
+    "question": "If a ticket has no order ID, an order ID that does not match the sender, multiple orders, or conflicting requested dates, what should the software do and what should it ask the customer before acting?"
+  },
+  {
+    "persona_id": "roisin",
+    "question": "How should duplicate or merged tickets be handled: how does software detect a duplicate, which ticket gets the reply, and what status/reply should the duplicate receive?"
+  },
+  {
+    "persona_id": "roisin",
+    "question": "For each customer-facing outcome (skip, pause, cancel, address change, swap, missing item, spoiled item, refusal after cutoff), what must the reply state exactly, and when must it promise a refund/credit review versus confirm the action?"
+  },
+  {
+    "persona_id": "declan",
+    "question": "What are the exact local-day and time packing cutoffs for each delivery day (Tuesday, Thursday, Saturday) and the kitchen time zone, and do address changes, skips, pauses, cancellations and swaps all use the same cutoff?"
+  },
+  {
+    "persona_id": "declan",
+    "question": "For the Monday 09:00 packing report, what exact week identifier, contents, format and recipients must the software file, and what should it do if the cutoff data or order data is missing or conflicting?"
+  },
+  {
+    "persona_id": "declan",
+    "question": "For meal swaps, what is the authoritative list of available meals, and what exact checks must the software run against the subscription allergens before requesting the swap?"
+  },
+  {
+    "persona_id": "declan",
+    "question": "If a requested swap or current subscription meal conflicts with an allergen, or allergen data is missing or conflicting, what must the software do, who must be alerted, and should packing be blocked?"
+  },
+  {
+    "persona_id": "declan",
+    "question": "For missing or spoiled items, what evidence and item-level facts must be captured (photo, batch, delivery date, affected meal), and what safety escalation or packing action is required?"
+  },
+  {
+    "persona_id": "aoife",
+    "question": "What are the exact refund amounts or calculation rules for a missing meal, multiple missing meals, spoiled item, late box, and whole-box failure, including any cap or fee?"
+  },
+  {
+    "persona_id": "aoife",
+    "question": "What is the approval matrix for refunds and credits: exact amount thresholds, who approves each threshold, which channel and subject to use, and what to do if approval is rejected or times out?"
+  },
+  {
+    "persona_id": "aoife",
+    "question": "Exactly when must the software issue a card refund versus store credit, especially for missing or damaged items, goodwill, final-sale orders and gift-card orders?"
+  },
+  {
+    "persona_id": "aoife",
+    "question": "How is the 7-day contact window calculated and enforced (delivery date, report date, time zone), and what exception or escalation applies if the customer reports later?"
+  },
+  {
+    "persona_id": "aoife",
+    "question": "How should remaining amount, previous refunds, credits, and partial payments be treated when calculating a new refund or credit, and what is the maximum allowed?"
+  },
+  {
+    "persona_id": "tomas",
+    "question": "How does the software identify an office customer or account, and who are the authorized contacts who may request changes, cancellations or refunds for that account?"
+  },
+  {
+    "persona_id": "tomas",
+    "question": "For office accounts, what exact rules apply to bulk or recurring changes (pause, skip, cancel, address change, swap), including who approves and what effective date applies?"
+  },
+  {
+    "persona_id": "tomas",
+    "question": "For office customer invoices, what payment terms, PO or reference requirements, and missing or conflicting invoice data rules must the software follow?"
+  },
+  {
+    "persona_id": "tomas",
+    "question": "When an office account complains about missing or spoiled items, what refund, credit or approval path applies, and is it different from consumer accounts?"
+  },
+  {
+    "persona_id": "tomas",
+    "question": "What time windows, cutoffs, or blackout dates apply to office account orders and changes, and what should the software do if a request arrives after those?"
+  }
+]

@@ -1,0 +1,4 @@
+request_id,version,status,state,created_at,updated_at,summary
+CK-1,1.0.0,handled,done,2026-12-16T07:24:50.661621+00:00,2026-12-16T07:24:56.521263+00:00,refunded 10.00 on CKO-1 and told the customer
+CK-2,1.1.0,handled,done,2026-12-16T07:24:59.207616+00:00,2026-12-16T07:25:11.836707+00:00,refunded 5.00 on CKO-2 and told the customer
+schedule-1,1.1.0,handled,done,2026-12-16T07:25:09.093373+00:00,2026-12-16T07:25:10.880090+00:00,daily_summary done: nothing in it moves money

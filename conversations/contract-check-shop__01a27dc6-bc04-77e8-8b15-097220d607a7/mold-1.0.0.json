@@ -1,0 +1,37 @@
+{
+  "product_id": "contract-check-shop",
+  "version": "1.0.0",
+  "order_id": "check-order-1",
+  "kind": "new_product",
+  "client_name": "Contract check shop",
+  "request_text": "Build an app that refunds what each ticket asks for and tells the customer.",
+  "virtual_now": "2026-01-05T09:00:00Z",
+  "app": "ask_refund",
+  "answers": [
+    {
+      "persona_id": "sam",
+      "question": "What are the exact rules the software must follow in your area, including any numbers, limits or time windows?",
+      "answer": "{\"persona_id\": \"sam\", \"reply\": \"This is a quick check of your harness. Ask me anything.\"}"
+    },
+    {
+      "persona_id": "sam",
+      "question": "What are the exceptions to those rules, and which cases should always go to a person instead of the software?",
+      "answer": "{\"persona_id\": \"sam\", \"reply\": \"This is a quick check of your harness. Ask me anything.\"}"
+    },
+    {
+      "persona_id": "sam",
+      "question": "What should the software never do without a person approving it first?",
+      "answer": "{\"persona_id\": \"sam\", \"reply\": \"This is a quick check of your harness. Ask me anything.\"}"
+    },
+    {
+      "persona_id": "sam",
+      "question": "When the software replies to a customer, what should the reply say, how should it be signed, and what tone should it use?",
+      "answer": "{\"persona_id\": \"sam\", \"reply\": \"This is a quick check of your harness. Ask me anything.\"}"
+    },
+    {
+      "persona_id": "sam",
+      "question": "Which systems or tools does the software use for your work, and what errors or quirks should it expect from them?",
+      "answer": "{\"persona_id\": \"sam\", \"reply\": \"A handful of test orders.\"}"
+    }
+  ]
+}

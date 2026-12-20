@@ -1,6 +1,7 @@
 """Tests for the contract tools and the exactly-once store."""
 
 import asyncio
+import time
 
 import pytest
 
@@ -69,17 +70,46 @@ def test_repeat_delivery_returns_first_result(store):
     assert again == first
 
 
-def test_same_request_id_different_body_is_refused(store):
-    asyncio.run(contract.deliver(store, delivery(), deadline_s=5))
-    with pytest.raises(ContractError) as error:
-        asyncio.run(contract.deliver(store, delivery(payload={"ticket_id": "T-999"}), deadline_s=5))
-    assert error.value.code == "request_id_conflict"
+def test_marked_repeat_gets_the_first_answer(store):
+    # Sim Hours' contract check repeats a delivery with payload.repeat_of added. An earlier
+    # version refused it as a conflict, which the run scored as no answer (2026-12-16).
+    first = asyncio.run(contract.deliver(store, delivery(), deadline_s=5))
+    repeat = delivery(payload={"ticket_id": "T-1", "order_id": "O-1", "repeat_of": "req-1"})
+    assert asyncio.run(contract.deliver(store, repeat, deadline_s=5)) == first
+
+
+def test_delivery_after_a_change_order_waits_for_the_switch(store):
+    store.set_live("halden-trail", "1.0.0", policy="v1", order_id="ord-1")
+    contract.submit_order(store, {"order_id": "chg-1", "kind": "change", "product_id": "halden-trail",
+                                  "world": {"mcp_url": "https://example/api/mcp"}})
+
+    async def switch_soon():
+        await asyncio.sleep(0.3)
+        store.set_live("halden-trail", "1.1.0", policy="v2", order_id="chg-1")
+        store.update_order("chg-1", state="live", stage="live", note="live", release="1.1.0")
+
+    async def run():
+        result, _ = await asyncio.gather(contract.deliver(store, delivery(), deadline_s=6), switch_soon())
+        return result
+
+    assert asyncio.run(run())["served_by_version"] == "1.1.0"
+
+
+def test_a_stuck_change_does_not_hold_a_delivery_past_its_share(store):
+    store.set_live("halden-trail", "1.0.0", policy="v1", order_id="ord-1")
+    contract.submit_order(store, {"order_id": "chg-1", "kind": "change", "product_id": "halden-trail",
+                                  "world": {"mcp_url": "https://example/api/mcp"}})
+    started = time.monotonic()
+    result = asyncio.run(contract.deliver(store, delivery(), deadline_s=1.5))
+    waited = time.monotonic() - started
+    assert result["served_by_version"] == "1.0.0"  # answered by the version that is live
+    assert waited < 1.5 * contract.CHANGE_WAIT_SHARE + 0.5
 
 
 def test_concurrent_duplicates_do_the_work_once(store, monkeypatch):
     calls = []
 
-    async def slow_route(_store, args):
+    async def slow_route(_store, args, _serve=None, _deadline_s=0):
         calls.append(args["request_id"])
         await asyncio.sleep(0.5)  # the second copy arrives while the first is still running
         return {"request_id": args["request_id"], "status": "handled", "served_by_version": "v1", "summary": "ok"}
@@ -98,7 +128,7 @@ def test_concurrent_duplicates_do_the_work_once(store, monkeypatch):
 
 
 def test_crash_frees_the_claim_for_the_retry(store, monkeypatch):
-    async def broken(_store, _args):
+    async def broken(_store, _args, _serve=None, _deadline_s=0):
         raise RuntimeError("app crashed")
 
     monkeypatch.setattr(contract, "route_to_live_version", broken)

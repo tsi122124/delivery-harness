@@ -1,0 +1,4 @@
+id,product_id,order_id,stage,harness,model,tokens,cost_usd,seconds,outcome,commit_sha,note,at
+1,larkspur-pantry,larkspur-order-1,discover,tsion-harness,none,0,0.0,25.469,passed,,Reading the brief and asking the client's people,2026-12-19T16:26:08.504443+00:00
+2,larkspur-pantry,larkspur-order-1,home,tsion-harness,none,0,0.0,10.781,passed,,https://github.com/eval-harnessbot/larkspur-pantry-44e67e65 issue #1,2026-12-19T16:26:19.287338+00:00
+3,larkspur-pantry,larkspur-order-1,questions,tsion-harness,none,0,0.0,485.719,failed,,Asking the coding harness's question rounds,2026-12-19T16:34:25.024306+00:00

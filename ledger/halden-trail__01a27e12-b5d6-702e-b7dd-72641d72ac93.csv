@@ -1,0 +1,4 @@
+id,product_id,order_id,stage,harness,model,tokens,cost_usd,seconds,outcome,commit_sha,note,at
+1,halden-trail,halden-order-1,discover,tsion-harness,none,0,0.0,208.734,passed,,Reading the brief and asking the client's people,2026-12-16T09:01:38.860240+00:00
+2,halden-trail,halden-order-1,mold,tsion-harness,none,0,0.0,0.015,passed,,Writing mold v1 from the order and the answers,2026-12-16T09:01:38.878382+00:00
+3,halden-trail,halden-order-1,gate,tsion-harness,none,0,0.0,52.578,failed,,Running the checks before release,2026-12-16T09:02:31.456900+00:00

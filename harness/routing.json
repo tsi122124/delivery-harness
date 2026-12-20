@@ -1,0 +1,81 @@
+{
+  "policy": [
+    "Deterministic code first, free model tiers second, the paid key last. Money decisions never use a model.",
+    "A paid call is refused before it is sent if its worst-case cost would pass stop_at_usd for the budget week, per_run_max_usd for its run, or per_call_max_usd.",
+    "Before a paid call, the provider is asked what is left on the key. If it cannot be asked, the call is refused.",
+    "A paid model with no price here is never called (fail closed).",
+    "The file workdir/MODELS_OFF stops every model call at once, free or paid.",
+    "Every call, sent, refused or failed, is logged with stage, run, model, tokens, cost, where the cost came from, and time."
+  ],
+  "budget": {
+    "paid_cap_usd": 3.0,
+    "weekly_reset_utc": "Mon 00:00",
+    "stop_at_usd": 2.0,
+    "per_run_max_usd": 0.6,
+    "per_call_max_usd": 0.15
+  },
+  "providers": {
+    "gemini": {"kind": "gemini", "key_env": "GEMINI_API_KEY", "paid": false},
+    "openrouter": {"kind": "openai", "key_env": "OPENROUTER_API_KEY", "base_url": "https://openrouter.ai/api/v1",
+                   "key_url": "https://openrouter.ai/api/v1/key", "paid": true}
+  },
+  "prices_source": "OpenRouter GET /api/v1/models, fetched 2026-12-19. Used for the worst-case check; the booked cost is OpenRouter's usage.cost.",
+  "prices_usd_per_million_tokens": {
+    "z-ai/glm-5.3:free": {"input": 0.0, "output": 0.0},
+    "deepseek/deepseek-v4.1-flash": {"input": 0.05, "output": 0.48},
+    "anthropic/claude-sonnet-5.5": {"input": 2.0, "output": 10.0},
+    "openai/gpt-6.1-terra": {"input": 1.0, "output": 5.0}
+  },
+  "stages": {
+    "questions": [
+      {"provider": "openrouter", "model": "deepseek/deepseek-v4.1-flash", "max_output_tokens": 16000, "request": {"reasoning": {"effort": "low"}},
+       "reason": "Follow-up questions are a short list. The cheapest paid model costs well under a cent here."},
+      {"provider": "openrouter", "model": "openai/gpt-6.1-terra", "max_output_tokens": 4000,
+       "reason": "Fallback from another provider if DeepSeek is down. Worst case about 0.04 USD."}
+    ],
+    "mold": [
+      {"provider": "openrouter", "model": "deepseek/deepseek-v4.1-flash", "max_output_tokens": 48000, "request": {"reasoning": {"effort": "low"}},
+       "reason": "The mold is a JSON spec of the rules. Cheap first; the examiner and the gate catch a wrong rule."},
+      {"provider": "openrouter", "model": "openai/gpt-6.1-terra", "max_output_tokens": 12000,
+       "reason": "Fallback if DeepSeek fails or returns an unusable mold. Worst case about 0.08 USD."}
+    ],
+    "code": [
+      {"provider": "openrouter", "model": "deepseek/deepseek-v4.1-flash", "max_output_tokens": 96000, "request": {"reasoning": {"effort": "low"}},
+       "reason": "The whole app in one reply. About 0.01 to 0.02 USD worst case, so failed attempts are cheap."},
+      {"provider": "openrouter", "model": "openai/gpt-6.1-terra", "max_output_tokens": 16000,
+       "reason": "Fallback if DeepSeek fails or returns no usable files."}
+    ],
+    "code_strong": [
+      {"provider": "openrouter", "model": "openai/gpt-6.1-terra", "max_output_tokens": 16000,
+       "reason": "After two refused builds, a second model family writes the next one. Not Gemini (the examiner) and not DeepSeek (the first builder). Worst case about 0.13 USD, under the 0.15 per-call limit."},
+      {"provider": "openrouter", "model": "deepseek/deepseek-v4.1-flash", "max_output_tokens": 96000, "request": {"reasoning": {"effort": "low"}},
+       "reason": "If Terra's reply has no usable files, DeepSeek tries again, so one bad reply cannot end the build. Larkspur run 01a28f09: Terra returned no file blocks and the builder stopped."}
+    ],
+    "examine": [
+      {"provider": "gemini", "model": "gemini-3.8-flash", "max_output_tokens": 32768,
+       "reason": "Free, and it wrote the checks in every Larkspur run. Gemini 4 Hydrogen was first until it answered HTTP 503 seven times in a row (see changes)."},
+      {"provider": "openrouter", "model": "openai/gpt-6.1-terra", "max_output_tokens": 16000,
+       "reason": "Paid last resort, so the gate never runs without examiner checks. Not Gemini's family and not the builder's, so it does not grade its own kind of code. 16000 tokens because at 8000 its checks for the Larkspur mold did not parse (pre-flight preflight-larkspur-1). Worst case about 0.10 USD."}
+    ]
+  },
+  "changes": [
+    {"date": "2026-12-18", "change": "First routing table: examiner on free Gemini, paid key as last fallback.",
+     "reason": "The paid key has a 3 USD limit for the rest of the week. Free tiers cover the examiner's one or two calls per release.",
+     "measured_effect": "Not measured yet."},
+    {"date": "2026-12-19", "change": "Paid key is OpenRouter. Book OpenRouter's own usage.cost and check the key's limit_remaining before each paid call. Stop at 2.00 USD a week, 0.25 USD a run, 0.15 USD a call. Budget week starts Monday 00:00 UTC.",
+     "reason": "The program team's key allows 3 USD a week and resets Monday 03:00 Addis Ababa time. Week 1's costs were list-price estimates and my guard could not see spend outside it; the provider's own figures fix both. The 1.00 USD left under the cap covers surprises this week.",
+     "measured_effect": "Before any paid call: OpenRouter reported limit 3, limit_remaining 3, usage 0 (GET /api/v1/key, 2026-12-19)."},
+    {"date": "2026-12-19", "change": "Builder stages (questions, mold, code, code_strong) on DeepSeek V4.1 Flash first, GPT 6.1 Terra after it. The free GLM 5.3 model is not used.",
+     "reason": "The harness now builds new clients' apps itself. The cheapest model goes first because a refused build is then cheap. The free model was dropped because it refused the first request.",
+     "measured_effect": "Gateway smoke test, 2026-12-19: z-ai/glm-5.3:free failed with HTTP 429 on its first request; deepseek/deepseek-v4.1-flash answered, OpenRouter charged 0.000009533 USD (workdir/model_calls.jsonl, run gateway-smoke)."},
+    {"date": "2026-12-19", "change": "DeepSeek routes ask for low reasoning effort and allow 16000 / 48000 / 96000 output tokens (questions / mold / code). Per-run limit raised from 0.25 to 0.60 USD.",
+     "reason": "DeepSeek's hidden reasoning counts as output: at 4000 and 16000 tokens its questions and mold replies were cut off and fell back to Terra. A full build with fixes passed 0.25 USD, so the limit stopped the builder before its stronger model could try.",
+     "measured_effect": "Replay replay-halden-1 (old limits): questions and mold both hit their limits and fell back to Terra (0.016 and 0.038 USD). Replay replay-halden-2 (new limits): DeepSeek wrote the mold (0.011 USD, 77 s) and the app (0.047 USD, 142 s) itself; three builds were refused by examiner checks, and the 0.25 USD limit refused the fourth at 0.19 USD spent (workdir/replay-halden-2.log)."},
+    {"date": "2026-12-19", "change": "code_strong falls back to DeepSeek V4.1 Flash after Terra.",
+     "reason": "In Larkspur run 01a28f09-be46-7319-84a8-381945c920e2, Terra's reply on attempt 3 had no file blocks, code_strong had no other route, and the builder stopped with the order unbuilt.",
+     "measured_effect": "Run 01a28f09: attempt 1 passed 2 of 20 examiner checks, attempt 2 passed 10 of 20, then Terra's reply (0.061 USD) was unusable and the build stopped. Builder spend for the run 0.107 USD (ledger/model_calls.jsonl, run 01a28f09)."},
+    {"date": "2026-12-19", "change": "The examiner no longer tries Gemini 4 Hydrogen. Gemini 3.8 Flash is first, GPT 6.1 Terra stays the paid last resort.",
+     "reason": "Hydrogen answered HTTP 503 on all 7 calls since 2026-12-19 15:39 UTC and wrote no checks. Each failure delayed the gate before the fallback, and a change order's gate sits on the live changeover, which is scored on how early the change goes live.",
+     "measured_effect": "Before: in Larkspur runs 01a28f09, 01a28f4d, 01a28f6c and 01a29016 Hydrogen failed after 5.4, 25.2, 204.8 and 3.3 s, then Gemini 3.8 Flash wrote the checks at 0 USD (ledger/model_calls.jsonl). After: not measured yet; the next run's examine row shows it."}
+  ]
+}

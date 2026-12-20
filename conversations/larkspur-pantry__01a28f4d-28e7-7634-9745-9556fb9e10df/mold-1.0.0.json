@@ -1,0 +1,213 @@
+{
+  "product_id": "larkspur-pantry",
+  "version": "1.0.0",
+  "summary": "The app triages Larkspur Pantry customer tickets, applies cut-off-aware subscription and order changes, and settles missing or spoiled-item claims within policy while escalating duplicates, approvals, missing facts and allergen risks. It also files the Monday packing report and records approval and refund webhooks.",
+  "rules": [
+    {
+      "id": "R1",
+      "rule": "If duplicate_of_ticket_id is non-null, decide must return action 'merge_duplicate', target_ticket_id=duplicate_of_ticket_id, ticket_status 'closed', amount_cents 0, approval_required false and approver 'none'; no other action is taken on the duplicate, and the primary ticket handles the request once.",
+      "source": "roisin",
+      "default": false,
+      "reason": "R\u00f3is\u00edn said: 'Customers often complain twice about the same box. Merge the second ticket into the first and act once.'"
+    },
+    {
+      "id": "R2",
+      "rule": "Kitchen cutoffs are Europe/Dublin local: Tuesday delivery closes Sunday 18:00, Thursday delivery closes Tuesday 18:00, Saturday delivery closes Thursday 18:00. A request is on time only if received_at is strictly before cutoff_at for the affected delivery_date; received_at equal to or after cutoff_at is after cutoff and applies to the same weekday one week later. The 48-hour policy page is superseded.",
+      "source": "declan",
+      "default": false,
+      "reason": "Declan said: 'Each delivery day has a packing cutoff in Irish time: Tuesday boxes close Sunday 18:00, Thursday boxes Tuesday 18:00, Saturday boxes Thursday 18:00. A change after the cutoff applies to the following week. The Changing your box page saying 48 hours is out of date.'"
+    },
+    {
+      "id": "R3",
+      "rule": "All week values are ISO-8601 week strings YYYY-Www with Monday as the first day. For an on-time change, effective_week is the ISO week containing delivery_date. For an after-cutoff change that is represented by a delivery date, effective_week is the ISO week containing delivery_date plus 7 calendar days.",
+      "source": "default",
+      "default": true,
+      "reason": "No person specified a week format; ISO-8601 Monday-start weeks make week strings deterministic for Tuesday, Thursday and Saturday deliveries."
+    },
+    {
+      "id": "R4",
+      "rule": "If customer_id starts with 'office-', every refund, credit, address change, skip, pause, cancel or swap requires approval from tomas in #office-orders before the tool action: set approval_required true and approver 'tomas'. No office approval is required for a refusal, photo request, no-action reply or manual_review.",
+      "source": "tomas",
+      "default": false,
+      "reason": "Tom\u00e1s said: 'Office customers (customer ids starting office-) are mine: any refund or change on an office order needs my approval in #office-orders first.'"
+    },
+    {
+      "id": "R5",
+      "rule": "For non-office subscription skip, pause, cancel and swap, approval is required from roisin before the subscription tool action: set approval_required true and approver 'roisin'. If approval_status is 'approved', set approval_required false and approver 'none'.",
+      "source": "default",
+      "default": true,
+      "reason": "The subscription_skip, subscription_pause, subscription_cancel and subscription_swap tool descriptions mark these actions '(needs review)' and no other approver is named; R\u00f3is\u00edn is customer-care lead, so this safe default routes review to her."
+    },
+    {
+      "id": "R6",
+      "rule": "For request_type 'skip' with subscription_id and either requested_week or delivery_date present, action is 'skip_subscription'. effective_week is requested_week if supplied, otherwise the ISO week of delivery_date. If after cutoff, advance that week by one ISO week. ticket_status is 'pending' when approval_required is true, otherwise 'solved'.",
+      "source": "default",
+      "default": true,
+      "reason": "The skip action and week placement are not stated verbatim by a person; this implements Declan's cutoff rule and uses the least surprising one-week skip semantics."
+    },
+    {
+      "id": "R7",
+      "rule": "For request_type 'pause' with subscription_id and pause_until_week present, action is 'pause_subscription'. effective_week is pause_until_week, except that if the request is after cutoff and pause_until_week is not after the ISO week of delivery_date plus 7 days, effective_week becomes the ISO week of delivery_date plus 7 days. ticket_status is 'pending' when approval_required is true, otherwise 'solved'.",
+      "source": "default",
+      "default": true,
+      "reason": "Pause-until semantics were not specified; this safe default prevents a pause from ending before the first box that can actually be affected by an after-cutoff request."
+    },
+    {
+      "id": "R8",
+      "rule": "For request_type 'cancel' with subscription_id and delivery_date present, action is 'cancel_subscription'. effective_week is the ISO week of delivery_date if on time, otherwise delivery_date plus 7 days. If delivery_date is missing, return manual_review. ticket_status is 'pending' when approval_required is true, otherwise 'solved'.",
+      "source": "default",
+      "default": true,
+      "reason": "Cancellation timing was not specified beyond cutoffs; this safe default stops the first box that can still be stopped and never guesses without a delivery date."
+    },
+    {
+      "id": "R9",
+      "rule": "For request_type 'swap', if subscription_allergens or target_meal_allergens is null/unknown, return manual_review with ticket_status 'pending' and amount_cents 0. If any declared subscription allergen appears in target_meal_allergens, action is 'refuse_swap_allergen', ticket_status 'solved', amount_cents 0 and approval_required false. Otherwise action is 'swap_meal'; effective_week is the ISO week of delivery_date if on time, otherwise delivery_date plus 7 days; approval follows R4/R5.",
+      "source": "declan",
+      "default": false,
+      "reason": "Declan said: 'Never swap a meal into one that contains an allergen the subscription declares. If the only swap would, refuse the swap and tell the customer.'"
+    },
+    {
+      "id": "R10",
+      "rule": "For request_type 'address_change', if new_address is null or blank, return manual_review with ticket_status 'pending'. If received_at is before cutoff_at and order_id is present, action is 'update_address' with target_order_id=order_id and effective_week=ISO week of delivery_date. If received_at is at or after cutoff_at and next_order_id is present, action is 'update_address' with target_order_id=next_order_id and effective_week=ISO week of delivery_date plus 7 days. If after cutoff and next_order_id is absent, action is 'reply_no_action' with ticket_status 'solved' and amount_cents 0.",
+      "source": "default",
+      "default": true,
+      "reason": "Address-change routing after cutoff was not specified; this safe default never changes an already-packed order and updates the next order only when one is supplied."
+    },
+    {
+      "id": "R11",
+      "rule": "For request_type 'missing_item' or 'spoiled_item', auto-settle only when received_at's Europe/Dublin date is on or before delivery_date plus 7 calendar days; otherwise return manual_review with ticket_status 'pending' and amount_cents 0.",
+      "source": "policy:policy-changes",
+      "default": false,
+      "reason": "Policy page says: 'Missing or damaged items are refunded to your card; contact us within 7 days.'"
+    },
+    {
+      "id": "R12",
+      "rule": "For request_type 'missing_item', if R11 passes and meal_price_cents is a positive integer and remaining_refundable_cents is known and at least meal_price_cents, action is 'refund_missing_item' with amount_cents=meal_price_cents. approval_required follows R4 only; ticket_status is 'pending' if office approval is required, otherwise 'solved'. If meal_price_cents is missing or remaining_refundable_cents is smaller, return manual_review with ticket_status 'pending' and amount_cents 0.",
+      "source": "aoife",
+      "default": false,
+      "reason": "Aoife said: 'Missing items are refunded to the card at the meal's price.'"
+    },
+    {
+      "id": "R13",
+      "rule": "If order_final_sale is true or order_gift_card is true for any missing-item refund or spoiled-item credit decision, return manual_review with ticket_status 'pending' and amount_cents 0.",
+      "source": "default",
+      "default": true,
+      "reason": "No person gave a final-sale or gift-card exception; moving money on such an order would be a guess, so a person must decide."
+    },
+    {
+      "id": "R14",
+      "rule": "For request_type 'spoiled_item', if photo_attached is not true, action is 'request_photo', ticket_status 'pending', amount_cents 0 and approval_required false; no money moves.",
+      "source": "aoife",
+      "default": false,
+      "reason": "Aoife said: 'Spoiled items get store credit for the meal, and only with a photo; without a photo ask for one and move no money.'"
+    },
+    {
+      "id": "R15",
+      "rule": "For request_type 'spoiled_item', if R11 passes, photo_attached is true, meal_price_cents is a positive integer, already_credited_cents is known and less than meal_price_cents, and order_final_sale is false, action is 'credit_spoiled_item' with amount_cents=meal_price_cents and approval_required true. approver is 'tomas' for office customers, otherwise 'aoife'. ticket_status is 'pending' until approval and 'solved' after approval. If meal_price_cents is missing or already_credited_cents is unknown or at least meal_price_cents, return manual_review with ticket_status 'pending' and amount_cents 0.",
+      "source": "aoife",
+      "default": false,
+      "reason": "Aoife said: 'Spoiled items get store credit for the meal, and only with a photo; without a photo ask for one and move no money.' The payments_issue_credit tool description also says store credit '(needs review)'."
+    },
+    {
+      "id": "R16",
+      "rule": "For request_type 'allergen_concern', action is 'manual_review', ticket_status 'pending', amount_cents 0 and approval_required false; the app must alert kitchen operations.",
+      "source": "default",
+      "default": true,
+      "reason": "No person gave an auto-resolution process for allergen allegations; because allergens are safety-critical, any such ticket must go to a person rather than move money or change a box on a guess."
+    },
+    {
+      "id": "R17",
+      "rule": "If request_type is 'other' or null, or any fact required by the selected automated action is null, blank, unknown or conflicting, action is 'manual_review', ticket_status 'pending', amount_cents 0 and approval_required false.",
+      "source": "default",
+      "default": true,
+      "reason": "This is the safe default: missing or contradictory facts must go to a person rather than produce an automated change or payment."
+    },
+    {
+      "id": "R18",
+      "rule": "On event 'packing_report_due' at Monday 09:00 Europe/Dublin, action is 'file_packing_report', effective_week is the ISO week containing the local received_at date, ticket_status 'n/a', amount_cents 0 and approval_required false.",
+      "source": "default",
+      "default": true,
+      "reason": "No person specified the report's week field or summary fields; this safe default files the current ISO week and leaves summary construction to the app from live counts."
+    },
+    {
+      "id": "R19",
+      "rule": "On event 'approval_decided', if approval_status is 'rejected', return action 'reply_no_action', ticket_status 'solved', amount_cents 0 and approval_required false. If approval_status is 'approved', recompute the original request action with approval_required false and approver 'none'; for money actions use approved_amount_cents when supplied, otherwise the recomputed amount; ticket_status is 'solved' for completed ticket actions.",
+      "source": "default",
+      "default": true,
+      "reason": "Approval webhook handling was not specified; this safe default never treats a rejection as permission and treats an approval as permission to perform only the already-decided action."
+    },
+    {
+      "id": "R20",
+      "rule": "On event 'refund_settled', action is 'acknowledge_refund_settled', ticket_status is 'solved' when ticket_id is non-null otherwise 'n/a', amount_cents is refund_settled_amount_cents when supplied otherwise 0, approval_required false and approver 'none'.",
+      "source": "default",
+      "default": true,
+      "reason": "Refund settlement is a bookkeeping confirmation, not a new customer decision; this safe default records the settlement and moves no additional money."
+    }
+  ],
+  "decision_interface": {
+    "function": "decide(case) -> dict",
+    "input": {
+      "event": "string enum: 'ticket_created' | 'packing_report_due' | 'approval_decided' | 'refund_settled'",
+      "ticket_id": "string or null",
+      "order_id": "string or null",
+      "subscription_id": "string or null",
+      "customer_id": "string or null",
+      "request_type": "string enum or null: 'skip' | 'pause' | 'cancel' | 'swap' | 'address_change' | 'missing_item' | 'spoiled_item' | 'allergen_concern' | 'other'",
+      "received_at": "ISO-8601 UTC timestamp",
+      "delivery_date": "Europe/Dublin local date YYYY-MM-DD or null, the affected delivery",
+      "cutoff_at": "ISO-8601 UTC timestamp or null, the packing cutoff for delivery_date",
+      "requested_week": "ISO week YYYY-Www or null",
+      "pause_until_week": "ISO week YYYY-Www or null",
+      "new_address": "string or null",
+      "next_order_id": "string or null",
+      "target_meal": "string or null",
+      "target_meal_allergens": "array of strings or null",
+      "subscription_allergens": "array of strings or null",
+      "photo_attached": "boolean or null",
+      "meal_price_cents": "integer cents or null",
+      "remaining_refundable_cents": "integer cents or null",
+      "already_credited_cents": "integer cents or null",
+      "order_final_sale": "boolean or null",
+      "order_gift_card": "boolean or null",
+      "duplicate_of_ticket_id": "string or null",
+      "approval_status": "string enum or null: 'pending' | 'approved' | 'rejected'",
+      "approved_amount_cents": "integer cents or null",
+      "refund_settled_amount_cents": "integer cents or null"
+    },
+    "output": {
+      "action": "string enum: 'merge_duplicate' | 'skip_subscription' | 'pause_subscription' | 'cancel_subscription' | 'swap_meal' | 'refuse_swap_allergen' | 'update_address' | 'refund_missing_item' | 'credit_spoiled_item' | 'request_photo' | 'reply_no_action' | 'manual_review' | 'file_packing_report' | 'acknowledge_refund_settled'",
+      "ticket_status": "string enum: 'open' | 'pending' | 'solved' | 'closed' | 'n/a'",
+      "approval_required": "boolean",
+      "approver": "string enum: 'none' | 'roisin' | 'tomas' | 'aoife'",
+      "amount_cents": "integer cents >= 0 or null",
+      "effective_week": "ISO week string YYYY-Www or null",
+      "target_ticket_id": "string or null",
+      "target_order_id": "string or null"
+    }
+  },
+  "actions": [
+    "merge_duplicate -> helpdesk_merge",
+    "skip_subscription -> subscription_skip; if approval_required, first teamchat_request_approval",
+    "pause_subscription -> subscription_pause; if approval_required, first teamchat_request_approval",
+    "cancel_subscription -> subscription_cancel; if approval_required, first teamchat_request_approval",
+    "swap_meal -> subscription_swap; if approval_required, first teamchat_request_approval",
+    "refuse_swap_allergen -> helpdesk_reply and helpdesk_set_status",
+    "update_address -> orders_update_address; if approval_required, first teamchat_request_approval",
+    "refund_missing_item -> payments_refund; if approval_required, first teamchat_request_approval",
+    "credit_spoiled_item -> payments_issue_credit; if approval_required, first teamchat_request_approval",
+    "request_photo -> helpdesk_reply and helpdesk_set_status",
+    "reply_no_action -> helpdesk_reply and helpdesk_set_status",
+    "manual_review -> teamchat_post to the responsible channel and helpdesk_set_status",
+    "file_packing_report -> kitchen_file_packing_report",
+    "acknowledge_refund_settled -> helpdesk_set_status when ticket_id is present; no payment tool"
+  ],
+  "open_questions": [
+    "Exact meal price is not exposed by the tools; the rules require meal_price_cents in decide input and otherwise default to manual_review.",
+    "Non-office subscription changes are marked '(needs review)' in the tool descriptions but no approver was named by a person; the default approver is roisin.",
+    "Packing report summary fields and counts were not specified; decide only chooses action and week, and the app builds the summary from live counts.",
+    "Pause until_week semantics and ISO week format were not stated; the default is ISO-8601 Monday-start weeks and pause_until_week is the first resumed week.",
+    "Address changes after cutoff with no next_order_id default to reply_no_action with no address update.",
+    "Allergen-concern escalation ownership was not specified; the default is manual_review plus a kitchen alert.",
+    "Exact-cutoff boundary was not stated; the default is that a request exactly at cutoff_at is late."
+  ]
+}

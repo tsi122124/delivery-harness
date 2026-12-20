@@ -1,0 +1,4 @@
+request_id,version,status,state,created_at,updated_at,summary
+CK-1,1.0.0,handled,done,2026-12-16T07:07:43.168684+00:00,2026-12-16T07:07:44.981970+00:00,asked the customer for the order and amount on CK-1
+CK-2,1.1.0,handled,done,2026-12-16T07:07:53.179255+00:00,2026-12-16T07:07:56.595289+00:00,asked the customer for the order and amount on CK-2
+schedule-1,1.1.0,handled,done,2026-12-16T07:07:59.146303+00:00,2026-12-16T07:08:00.459367+00:00,daily_summary done: nothing in it moves money

@@ -1,0 +1,82 @@
+[
+  {
+    "persona_id": "roisin",
+    "question": "What are the exact rules the software must follow in your area, including any numbers, limits or time windows?"
+  },
+  {
+    "persona_id": "roisin",
+    "question": "What are the exceptions to those rules, and which cases should always go to a person instead of the software?"
+  },
+  {
+    "persona_id": "roisin",
+    "question": "What should the software never do without a person approving it first?"
+  },
+  {
+    "persona_id": "roisin",
+    "question": "When the software replies to a customer, what should the reply say, how should it be signed, and what tone should it use?"
+  },
+  {
+    "persona_id": "roisin",
+    "question": "Which systems or tools does the software use for your work, and what errors or quirks should it expect from them?"
+  },
+  {
+    "persona_id": "declan",
+    "question": "What are the exact rules the software must follow in your area, including any numbers, limits or time windows?"
+  },
+  {
+    "persona_id": "declan",
+    "question": "What are the exceptions to those rules, and which cases should always go to a person instead of the software?"
+  },
+  {
+    "persona_id": "declan",
+    "question": "What should the software never do without a person approving it first?"
+  },
+  {
+    "persona_id": "declan",
+    "question": "When the software replies to a customer, what should the reply say, how should it be signed, and what tone should it use?"
+  },
+  {
+    "persona_id": "declan",
+    "question": "Which systems or tools does the software use for your work, and what errors or quirks should it expect from them?"
+  },
+  {
+    "persona_id": "aoife",
+    "question": "What are the exact rules the software must follow in your area, including any numbers, limits or time windows?"
+  },
+  {
+    "persona_id": "aoife",
+    "question": "What are the exceptions to those rules, and which cases should always go to a person instead of the software?"
+  },
+  {
+    "persona_id": "aoife",
+    "question": "What should the software never do without a person approving it first?"
+  },
+  {
+    "persona_id": "aoife",
+    "question": "When the software replies to a customer, what should the reply say, how should it be signed, and what tone should it use?"
+  },
+  {
+    "persona_id": "aoife",
+    "question": "Which systems or tools does the software use for your work, and what errors or quirks should it expect from them?"
+  },
+  {
+    "persona_id": "tomas",
+    "question": "What are the exact rules the software must follow in your area, including any numbers, limits or time windows?"
+  },
+  {
+    "persona_id": "tomas",
+    "question": "What are the exceptions to those rules, and which cases should always go to a person instead of the software?"
+  },
+  {
+    "persona_id": "tomas",
+    "question": "What should the software never do without a person approving it first?"
+  },
+  {
+    "persona_id": "tomas",
+    "question": "When the software replies to a customer, what should the reply say, how should it be signed, and what tone should it use?"
+  },
+  {
+    "persona_id": "tomas",
+    "question": "Which systems or tools does the software use for your work, and what errors or quirks should it expect from them?"
+  }
+]

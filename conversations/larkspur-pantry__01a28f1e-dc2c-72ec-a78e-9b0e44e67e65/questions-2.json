@@ -1,0 +1,82 @@
+[
+  {
+    "persona_id": "roisin",
+    "question": "For skip, pause, cancel, address change and swap, what exact customer-facing cutoff applies (hours before delivery, local time, working days) and what must the software tell the customer if the cutoff has already passed?"
+  },
+  {
+    "persona_id": "roisin",
+    "question": "For pause requests, what exact week/date format should the software use for until_week, what is the maximum pause length, and does billing stop and resume automatically at a set date?"
+  },
+  {
+    "persona_id": "roisin",
+    "question": "For cancellation, what exact notice is required, when does it take effect, and are there fees or exceptions for final-sale, gift-card, and office-account orders?"
+  },
+  {
+    "persona_id": "roisin",
+    "question": "For address changes, what fields must be collected, which addresses or areas are disallowed, and what should the software do if the box is already packed or out for delivery?"
+  },
+  {
+    "persona_id": "roisin",
+    "question": "For meal swaps, which meals are eligible, what cutoff applies, and what is the rule if the requested meal contains a subscription allergen or is unavailable?"
+  },
+  {
+    "persona_id": "roisin",
+    "question": "For missing or spoiled complaints, what exact evidence and deadlines apply, what refund or credit outcome is standard for one missing meal versus a whole box, and which illness, injury or allergen-exposure cases must escalate immediately?"
+  },
+  {
+    "persona_id": "roisin",
+    "question": "When information is missing or conflicting (no order ID, wrong customer, duplicate tickets, request after cutoff, final-sale order, multiple conflicting requests), what should the software decide, hold, merge or ask, and what exact reply template must be sent?"
+  },
+  {
+    "persona_id": "declan",
+    "question": "What are the exact kitchen packing cutoffs for Tuesday, Thursday and Saturday deliveries, including local time and time zone, and how does the 48-hour customer change cutoff map onto each of those packing days?"
+  },
+  {
+    "persona_id": "declan",
+    "question": "What is the exact week identifier format the kitchen uses for skips, pauses and the packing report, and how do late or conflicting kitchen changes affect that week's plan and report?"
+  },
+  {
+    "persona_id": "declan",
+    "question": "What must the weekly packing report contain, who receives it, what week format is used, and what should the software do if the report is due but some ticket outcomes are still pending?"
+  },
+  {
+    "persona_id": "declan",
+    "question": "For allergens, how are subscription allergens applied during packing, what should happen if a subscription has no allergen information, and what should the software do if a swap or complaint involves a possible allergen exposure?"
+  },
+  {
+    "persona_id": "declan",
+    "question": "For missing or spoiled items, what kitchen checks or evidence should the software request or record, what represents a missing meal versus a spoiled box, and what safety cases must be sent to a person before any refund or reply?"
+  },
+  {
+    "persona_id": "aoife",
+    "question": "What are the exact refund amounts in minor units for one missing meal, multiple missing meals, a spoiled meal, and a spoiled whole box, and what caps or card-versus-store-credit rules apply?"
+  },
+  {
+    "persona_id": "aoife",
+    "question": "What exact approval thresholds and approvers are required for refunds, store credits, cancellations, pauses, skips and swaps, and what channel, subject, amount and reason must the software send for approval?"
+  },
+  {
+    "persona_id": "aoife",
+    "question": "How do the final_sale and gift_card flags change what can be refunded or credited, and are there exceptions for missing, spoiled or allergen-safety complaints?"
+  },
+  {
+    "persona_id": "aoife",
+    "question": "What should the software do when a refund exceeds the remaining amount, a partial refund already exists, or the payment has not settled, and what deadlines and webhook statuses must it handle?"
+  },
+  {
+    "persona_id": "aoife",
+    "question": "For invoices and account billing, what exact rules apply to credits, refunds, write-offs and reconciliation, and what time windows or approval limits must the software follow?"
+  },
+  {
+    "persona_id": "tomas",
+    "question": "How are office accounts identified, and what special rules apply to their skips, pauses, cancellations, address changes, swaps and complaints compared with ordinary customers?"
+  },
+  {
+    "persona_id": "tomas",
+    "question": "For office accounts, who approves changes, refunds and credits, what exact amount limits or thresholds apply, and what should the software do if that approver is unavailable?"
+  },
+  {
+    "persona_id": "tomas",
+    "question": "How should office-account tickets be routed, merged or prioritized, what reply contact and sign-off should be used, and what should the software do if the account contact or order information is missing or conflicting?"
+  }
+]

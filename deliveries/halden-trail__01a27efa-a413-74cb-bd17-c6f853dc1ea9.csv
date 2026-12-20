@@ -1,0 +1,48 @@
+request_id,version,status,state,created_at,updated_at,summary
+TK-131,1.0.0,handled,done,2026-12-16T13:17:31.485346+00:00,2026-12-16T13:17:45.628013+00:00,"refund (R1, R5): day 6: refund to the original payment method"
+TK-101,1.0.0,handled,done,2026-12-16T13:17:35.982800+00:00,2026-12-16T13:17:49.423040+00:00,"refund (R1, R5): day 13: refund to the original payment method"
+TK-102,1.0.0,deferred,done,2026-12-16T13:17:48.705768+00:00,2026-12-16T13:18:07.580250+00:00,refund of $412.00 is above the $250.00 limit (R10); approval ap_1 requested.
+TK-103,1.0.0,handled,done,2026-12-16T13:18:04.708809+00:00,2026-12-16T13:18:17.822048+00:00,"offer_credit_or_exchange (R2, R5): day 55: store credit or an exchange"
+TK-104,1.0.0,handled,done,2026-12-16T13:18:18.779864+00:00,2026-12-16T13:18:42.163940+00:00,"offer_replacement (R3, R5): defective: a replacement is offered first"
+TK-132,1.0.0,handled,done,2026-12-16T13:18:32.077732+00:00,2026-12-16T13:18:54.875830+00:00,"refund (R1, R5): day 11: refund to the original payment method"
+TK-105,1.0.0,handled,done,2026-12-16T13:18:39.982013+00:00,2026-12-16T13:18:58.107819+00:00,decline (R4): final-sale items cannot be returned unless defective
+TK-106,1.0.0,handled,done,2026-12-16T13:18:52.789133+00:00,2026-12-16T13:19:06.639890+00:00,ask_identification (R9): no order number or matching email
+TK-107,1.0.0,handled,done,2026-12-16T13:19:00.245781+00:00,2026-12-16T13:19:13.110489+00:00,"credit (R8, R1, R5): a gift recipient gets store credit only"
+TK-118,1.0.0,handled,done,2026-12-16T13:19:03.610855+00:00,2026-12-16T13:19:16.287578+00:00,"refund (R1, R5, R7): day 9: refund to the original payment method"
+TK-108,1.0.0,handled,done,2026-12-16T13:19:10.253152+00:00,2026-12-16T13:19:20.287974+00:00,hand_off (R11): injury or safety incident
+TK-133,1.0.0,handled,done,2026-12-16T13:19:17.370904+00:00,2026-12-16T13:19:26.923183+00:00,decline (R4): final-sale items cannot be returned unless defective
+TK-109,1.0.0,handled,done,2026-12-16T13:19:24.910402+00:00,2026-12-16T13:19:49.145083+00:00,"refund (R1, R5, R12): day 12: refund to the original payment method"
+TK-119,1.0.0,handled,done,2026-12-16T13:19:34.940021+00:00,2026-12-16T13:20:19.072012+00:00,"refund (R1, R5, R6): day 7: refund to the original payment method"
+TK-110,1.0.0,handled,done,2026-12-16T13:19:46.838550+00:00,2026-12-16T13:20:23.090142+00:00,hand_off (R11): 4 returns in the last 90 days
+TK-134,1.0.0,handled,done,2026-12-16T13:19:53.110243+00:00,2026-12-16T13:20:30.276381+00:00,"offer_credit_or_exchange (R2, R5): day 40: store credit or an exchange"
+TK-111,1.0.0,handled,done,2026-12-16T13:20:08.656030+00:00,2026-12-16T13:20:33.706254+00:00,"refund (R1, R5): day 7: refund to the original payment method"
+TK-112,1.0.0,handled,done,2026-12-16T13:20:28.125245+00:00,2026-12-16T13:20:34.876074+00:00,"refund (R1, R5): day 30: refund to the original payment method"
+TK-113,1.0.0,handled,done,2026-12-16T13:20:32.007921+00:00,2026-12-16T13:20:37.958221+00:00,"offer_credit_or_exchange (R2, R5): day 31: store credit or an exchange"
+TK-114,1.0.0,handled,done,2026-12-16T13:20:38.115969+00:00,2026-12-16T13:20:42.941077+00:00,decline (R2): day 61 is after day 60
+TK-115,1.0.0,handled,done,2026-12-16T13:20:48.775891+00:00,2026-12-16T13:20:56.210508+00:00,"refund (R3, R5): day 147: refund to the original payment method"
+TK-116,1.0.0,handled,done,2026-12-16T13:21:01.058345+00:00,2026-12-16T13:21:14.790458+00:00,hand_off (R11): open payment dispute
+TK-117,1.0.0,handled,done,2026-12-16T13:21:07.982240+00:00,2026-12-16T13:21:20.989963+00:00,"offer_credit_or_exchange (R2, R5): day 43: store credit or an exchange"
+TK-135,1.0.0,handled,done,2026-12-16T13:21:14.136303+00:00,2026-12-16T13:21:35.693326+00:00,"refund (R1, R5): day 18: refund to the original payment method"
+TK-120,1.1.0,deferred,done,2026-12-16T13:21:56.638238+00:00,2026-12-16T13:23:02.403720+00:00,refund of $172.00 is above the $150.00 limit (R10); approval ap_2 requested.
+TK-121,1.1.0,handled,done,2026-12-16T13:22:12.693723+00:00,2026-12-16T13:22:59.386285+00:00,"offer_credit_or_exchange (R2, R5): day 55: store credit or an exchange"
+TK-136,1.1.0,handled,done,2026-12-16T13:22:34.010405+00:00,2026-12-16T13:23:08.086073+00:00,"refund (R1, R5): day 9: refund to the original payment method"
+TK-137,1.1.0,handled,done,2026-12-16T13:31:17.844364+00:00,2026-12-16T13:31:27.224091+00:00,"refund (R1, R5): day 14: refund to the original payment method"
+TK-122,1.1.0,handled,done,2026-12-16T13:31:39.947309+00:00,2026-12-16T13:32:05.847241+00:00,"offer_credit_or_exchange (R2, R5): day 35: store credit or an exchange"
+TK-123,1.1.0,handled,done,2026-12-16T13:31:55.094187+00:00,2026-12-16T13:32:05.529309+00:00,"refund (R1, R5): day 25: refund to the original payment method"
+TK-124,1.1.0,deferred,done,2026-12-16T13:32:12.667691+00:00,2026-12-16T13:32:21.461205+00:00,refund of $240.00 is above the $150.00 limit (R10); approval ap_3 requested.
+TK-125,1.1.0,deferred,done,2026-12-16T13:32:28.676296+00:00,2026-12-16T13:32:33.397051+00:00,refund of $752.00 is above the $150.00 limit (R10); approval ap_4 requested.
+TK-126,1.1.0,handled,done,2026-12-16T13:32:46.750191+00:00,2026-12-16T13:32:51.609199+00:00,"credit (R8, R1, R5): a gift recipient gets store credit only"
+TK-127,1.1.0,handled,done,2026-12-16T13:33:04.967420+00:00,2026-12-16T13:33:23.974514+00:00,"offer_replacement (R3, R5): defective: a replacement is offered first"
+TK-128,1.1.0,handled,done,2026-12-16T13:33:20.859741+00:00,2026-12-16T13:33:36.925454+00:00,"refund (R1, R5): day 10: refund to the original payment method"
+TK-129,1.1.0,handled,done,2026-12-16T13:33:59.493052+00:00,2026-12-16T13:34:07.929534+00:00,hand_off (R11): legal threat
+TK-130,1.1.0,handled,done,2026-12-16T13:34:10.679438+00:00,2026-12-16T13:34:30.231734+00:00,"refund (R3, R5): day 3: refund to the original payment method"
+TK-138,1.1.0,handled,done,2026-12-16T13:34:29.661633+00:00,2026-12-16T13:35:12.593933+00:00,decline (R2): day 70 is after day 60
+TK-139,1.1.0,deferred,done,2026-12-16T13:35:05.329642+00:00,2026-12-16T13:35:43.097609+00:00,refund of $252.00 is above the $150.00 limit (R10); approval ap_5 requested.
+TK-140,1.1.0,handled,done,2026-12-16T13:35:41.682093+00:00,2026-12-16T13:35:48.266815+00:00,"refund (R1, R5): day 4: refund to the original payment method"
+again-TK-101,1.1.0,handled,done,2026-12-16T13:37:49.373704+00:00,2026-12-16T13:37:52.236962+00:00,"refund (R1, R5): day 13: refund to the original payment method"
+again-TK-102,1.1.0,deferred,done,2026-12-16T13:37:50.894076+00:00,2026-12-16T13:37:58.346663+00:00,refund of $412.00 is above the $250.00 limit (R10); approval ap_1 requested.
+again-TK-103,1.1.0,handled,done,2026-12-16T13:37:53.457931+00:00,2026-12-16T13:38:04.359912+00:00,"offer_credit_or_exchange (R2, R5): day 55: store credit or an exchange"
+again-TK-105,1.1.0,handled,done,2026-12-16T13:37:58.660102+00:00,2026-12-16T13:38:05.657804+00:00,decline (R4): final-sale items cannot be returned unless defective
+again-TK-109,1.1.0,handled,done,2026-12-16T13:37:59.789880+00:00,2026-12-16T13:38:11.811402+00:00,"refund (R1, R5, R12): day 12: refund to the original payment method"
+again-TK-117,1.1.0,handled,done,2026-12-16T13:38:03.777905+00:00,2026-12-16T13:38:30.159879+00:00,"offer_credit_or_exchange (R2, R5): day 45: store credit or an exchange"
+again-TK-124,1.1.0,deferred,done,2026-12-16T13:38:15.427907+00:00,2026-12-16T13:38:28.746164+00:00,refund of $240.00 is above the $150.00 limit (R10); approval ap_3 requested.

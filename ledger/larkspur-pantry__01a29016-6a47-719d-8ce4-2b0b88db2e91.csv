@@ -1,0 +1,14 @@
+id,product_id,order_id,stage,harness,model,tokens,cost_usd,seconds,outcome,commit_sha,note,at
+1,larkspur-pantry,larkspur-order-1,discover,tsion-harness,none,0,0.0,8.515,passed,,Reading the brief and asking the client's people,2026-12-19T20:55:28.122072+00:00
+2,larkspur-pantry,larkspur-order-1,home,tsion-harness,none,0,0.0,27.547,passed,,"GitHub unavailable, the product repo stays local: <urlopen error [WinError 10060] A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond>",2026-12-19T20:55:55.687697+00:00
+3,larkspur-pantry,larkspur-order-1,questions,tsion-harness,none,0,0.0,402.125,passed,,Asking the coding harness's question rounds,2026-12-19T21:02:37.828115+00:00
+4,larkspur-pantry,larkspur-order-1,build,harness-builder,deepseek/deepseek-v4.1-flash,104803,0.026544675,0.031,passed,d4340229c97e9cb6018946d5ebb0b8948faa527a,Coding harness building version 1.0.0,2026-12-19T21:02:37.889895+00:00
+5,larkspur-pantry,larkspur-order-1,examine,examiner,gemini-3.8-flash,14876,0.0,142.625,passed,,39 checks written,2026-12-19T21:05:01.050702+00:00
+6,larkspur-pantry,larkspur-order-1,gate,tsion-harness,none,0,0.0,7.094,failed,d4340229c97e9cb6018946d5ebb0b8948faa527a,Gating commit d4340229c97e,2026-12-19T21:05:08.164724+00:00
+7,larkspur-pantry,larkspur-order-1,build,harness-builder,deepseek/deepseek-v4.1-flash,149794,0.035418315,48.422,passed,6a3a84968e1ffc2a5b26b6604f49c0fc407099af,Coding harness building version 1.0.0,2026-12-19T21:05:56.609622+00:00
+8,larkspur-pantry,larkspur-order-1,examine,examiner,reused,0,0.0,0.031,passed,,"mold unchanged, checks reused",2026-12-19T21:05:57.123487+00:00
+9,larkspur-pantry,larkspur-order-1,gate,tsion-harness,none,0,0.0,17.984,failed,6a3a84968e1ffc2a5b26b6604f49c0fc407099af,Gating commit 6a3a84968e1f,2026-12-19T21:06:15.114560+00:00
+10,larkspur-pantry,larkspur-order-1,build,harness-builder,openai/gpt-6.1-terra,190293,0.114222565,96.703,passed,1bd8737dfa4b3914de136d85ac58bcbe759c69c3,Coding harness building version 1.0.0,2026-12-19T21:07:51.863271+00:00
+11,larkspur-pantry,larkspur-order-1,examine,examiner,reused,0,0.0,0.0,passed,,"mold unchanged, checks reused",2026-12-19T21:07:52.385398+00:00
+12,larkspur-pantry,larkspur-order-1,gate,tsion-harness,none,0,0.0,16.578,passed,1bd8737dfa4b3914de136d85ac58bcbe759c69c3,Gating commit 1bd8737dfa4b,2026-12-19T21:08:08.973113+00:00
+13,larkspur-pantry,larkspur-order-1,deploy,tsion-harness,none,0,0.0,1.328,failed,1bd8737dfa4b3914de136d85ac58bcbe759c69c3,Pointing live traffic at version 1.0.0,2026-12-19T21:08:10.323373+00:00

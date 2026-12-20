@@ -1,0 +1,8 @@
+id,product_id,order_id,stage,harness,model,tokens,cost_usd,seconds,outcome,commit_sha,note,at
+1,halden-trail,halden-order-1,discover,tsion-harness,none,0,0.0,24.406,passed,,Reading the brief and asking the client's people,2026-12-16T07:40:59.182967+00:00
+2,halden-trail,halden-order-1,mold,tsion-harness,none,0,0.0,0.0,passed,,Writing mold v1 from the order and the answers,2026-12-16T07:40:59.202418+00:00
+3,halden-trail,halden-order-1,gate,tsion-harness,none,0,0.0,27.203,passed,,Running the checks before release,2026-12-16T07:41:26.419810+00:00
+4,halden-trail,halden-order-1,deploy,tsion-harness,none,0,0.0,3.516,passed,,Pointing live traffic at version 1.0.0,2026-12-16T07:41:29.951638+00:00
+5,halden-trail,halden-change-1,mold,tsion-harness,none,0,0.0,0.0,passed,,Writing mold for version 1.1.0 from the change order,2026-12-16T07:45:27.125414+00:00
+6,halden-trail,halden-change-1,gate,tsion-harness,none,0,0.0,4.406,passed,,Running the policy checks on version 1.1.0,2026-12-16T07:45:31.565497+00:00
+7,halden-trail,halden-change-1,switch,tsion-harness,none,0,0.0,0.938,passed,,Switching live traffic from 1.0.0 to 1.1.0,2026-12-16T07:45:32.525485+00:00

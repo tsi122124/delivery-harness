@@ -1,0 +1,174 @@
+{
+  "product_id": "larkspur-pantry",
+  "version": "1.1.0",
+  "summary": "The app handles Larkspur Pantry customer tickets for skips, pauses, cancellations, address changes, meal swaps and missing or spoiled items. It applies Irish-time packing cutoffs, allergen safety, refund/credit rules, office-customer approvals, missing-item over-\u20ac20 approval, and weekly kitchen reporting.",
+  "rules": [
+    {
+      "id": "R1",
+      "rule": "Every incoming ticket must be classified into exactly one case type: skip, pause, cancel, address_change, meal_swap, missing_item, spoiled_item, packing_report, or unknown. Unknown or conflicting cases are escalated to a person and left open.",
+      "source": "roisin",
+      "default": false,
+      "reason": "R\u00f3is\u00edn: \"We want every customer sorted the same day. Ask me about anything specific.\""
+    },
+    {
+      "id": "R2",
+      "rule": "Customer replies must be short and warm and signed exactly \"The Larkspur Pantry team\".",
+      "source": "roisin",
+      "default": false,
+      "reason": "R\u00f3is\u00edn: \"Sign replies 'The Larkspur Pantry team' and keep them short and warm.\""
+    },
+    {
+      "id": "R3",
+      "rule": "Packing cutoffs in Irish time are: Tuesday delivery closes Sunday 18:00; Thursday delivery closes Tuesday 12:00; Saturday delivery closes Thursday 18:00.",
+      "source": "client",
+      "default": false,
+      "reason": "Change order: 'Thursday's packing cutoff moves to Tuesday 12:00.'",
+      "changed_in": "1.1.0"
+    },
+    {
+      "id": "R4",
+      "rule": "If a skip, pause, swap or address change is requested at or after the relevant delivery day's packing cutoff, the change applies to the following week, not the box already in packing.",
+      "source": "declan",
+      "default": false,
+      "reason": "Declan: \"A change after the cutoff applies to the following week.\""
+    },
+    {
+      "id": "R5",
+      "rule": "The public 'Changing your box' page saying changes are allowed up to 48 hours before delivery is out of date and must not be used for cutoff decisions.",
+      "source": "declan",
+      "default": false,
+      "reason": "Declan: \"The 'Changing your box' page saying 48 hours is out of date.\""
+    },
+    {
+      "id": "R6",
+      "rule": "Never perform a meal swap into a meal whose allergens intersect the subscription's declared allergens. If the requested meal contains any declared allergen, refuse the swap and tell the customer.",
+      "source": "declan",
+      "default": false,
+      "reason": "Declan: \"Never swap a meal into one that contains an allergen the subscription declares. If the only swap would, refuse the swap and tell the customer.\""
+    },
+    {
+      "id": "R7",
+      "rule": "A missing item must be refunded to the card at the meal's price in integer cents.",
+      "source": "aoife",
+      "default": false,
+      "reason": "Aoife: \"Missing items are refunded to the card at the meal's price.\""
+    },
+    {
+      "id": "R8",
+      "rule": "A spoiled item gets a card refund for the meal's price in integer cents only if a photo is present. If no photo is present, ask for a photo and move no money.",
+      "source": "client",
+      "default": false,
+      "reason": "Change order: 'spoiled items with a photo are refunded to the card instead of credited.'",
+      "changed_in": "1.1.0"
+    },
+    {
+      "id": "R9",
+      "rule": "Any refund or change on an office order, where the customer id starts with office-, requires Tom\u00e1s's approval in #office-orders before any money or subscription/address change is made.",
+      "source": "tomas",
+      "default": false,
+      "reason": "Tom\u00e1s: \"Office customers (customer ids starting office-) are mine: any refund or change on an office order needs my approval in #office-orders first.\""
+    },
+    {
+      "id": "R10",
+      "rule": "Missing or damaged item complaints must be made within 7 days of delivery. If the complaint is later than 7 days after delivered_at, reject the late claim and do not refund or credit.",
+      "source": "policy:changes",
+      "default": false,
+      "reason": "Policy: \"Missing or damaged items are refunded to your card; contact us within 7 days.\""
+    },
+    {
+      "id": "R11",
+      "rule": "Store credit actions require approval before they are issued.",
+      "source": "default",
+      "default": true,
+      "reason": "payments_issue_credit says it needs review; default is to require approval before moving store credit."
+    },
+    {
+      "id": "R12",
+      "rule": "Subscription skip, pause, cancel and swap actions require approval before they are applied.",
+      "source": "default",
+      "default": true,
+      "reason": "subscription_skip, subscription_pause, subscription_cancel and subscription_swap are marked as needing review; default is to require approval before changing a subscription."
+    },
+    {
+      "id": "R13",
+      "rule": "A card refund may not exceed the order's remaining paid amount. If the requested refund amount exceeds remaining_paid_cents, do not refund and escalate to accounts.",
+      "source": "default",
+      "default": true,
+      "reason": "payments_refund refuses refunds above the remaining amount; default is to avoid over-refunding and escalate instead."
+    },
+    {
+      "id": "R14",
+      "rule": "If a required field for the classified case is missing, ask the customer for missing customer-supplied information or escalate to a person if facts conflict; set ticket status pending for awaited customer information and open for human escalation. Required fields include pause_until_week for pause, requested meal details for swap, item_price_cents for missing/spoiled items, delivered_at_irish for complaints, and photo for spoiled items.",
+      "source": "default",
+      "default": true,
+      "reason": "Missing or conflicting facts must not be guessed, especially where money, allergens, or subscription state could move."
+    },
+    {
+      "id": "R15",
+      "rule": "A packing_report case must file the weekly packing report with a week identifier and a summary of the week's packing-relevant changes, including counts of skips, pauses, swaps and address changes when available.",
+      "source": "default",
+      "default": true,
+      "reason": "The scenario schedules a Monday 09:00 packing_report job, but no exact report fields were supplied; this default is safe and testable."
+    },
+    {
+      "id": "R16",
+      "rule": "A missing item refund to the card requires Aoife's approval in #accounts before the refund is made if the refund amount is over \u20ac20 (2000 cents). Amounts at or below \u20ac20 do not require this approval.",
+      "source": "client",
+      "default": false,
+      "reason": "Change order: 'refunds for missing items over \u20ac20 need Aoife's approval in #accounts (no approval was needed below \u20ac300 before)'.",
+      "changed_in": "1.1.0"
+    }
+  ],
+  "decision_interface": {
+    "function": "decide(case) -> dict",
+    "input": {
+      "case_type": "string enum: skip | pause | cancel | address_change | meal_swap | missing_item | spoiled_item | packing_report | unknown",
+      "now_irish": "ISO-8601 datetime string in Europe/Dublin",
+      "delivery_day": "string or null enum: Tuesday | Thursday | Saturday",
+      "delivered_at_irish": "ISO-8601 datetime string or null",
+      "subscription_allergens": "array of strings",
+      "requested_meal_allergens": "array of strings or null",
+      "pause_until_week": "string or null",
+      "has_photo": "boolean or null",
+      "item_price_cents": "integer or null, minor units",
+      "remaining_paid_cents": "integer or null, minor units",
+      "is_office_customer": "boolean",
+      "address_present": "boolean or null",
+      "requested_meal_present": "boolean or null",
+      "week": "string or null"
+    },
+    "output": {
+      "action": "string enum: skip_subscription | pause_subscription | cancel_subscription | update_address | swap_meal | refuse_swap_allergen | refund_card | issue_store_credit | ask_for_photo | ask_for_missing_info | escalate_to_human | reject_late_claim | file_packing_report | no_action",
+      "amount_cents": "integer or null, minor units",
+      "approval_needed": "boolean",
+      "approver": "string enum: none | tomas | accounts | tomas_and_accounts",
+      "ticket_status": "string enum: open | pending | solved | closed",
+      "effective": "string enum: current_delivery | following_week | immediate | none",
+      "week": "string or null"
+    }
+  },
+  "actions": [
+    "skip_subscription -> subscription_skip",
+    "pause_subscription -> subscription_pause",
+    "cancel_subscription -> subscription_cancel",
+    "update_address -> orders_update_address",
+    "swap_meal -> subscription_swap",
+    "refund_card -> payments_refund",
+    "issue_store_credit -> payments_issue_credit",
+    "ask_for_photo -> helpdesk_reply and helpdesk_set_status pending",
+    "ask_for_missing_info -> helpdesk_reply and helpdesk_set_status pending",
+    "escalate_to_human -> teamchat_post and helpdesk_set_status open",
+    "reject_late_claim -> helpdesk_reply and helpdesk_set_status solved",
+    "file_packing_report -> kitchen_file_packing_report",
+    "no_action -> helpdesk_set_status",
+    "approval_needed true -> teamchat_request_approval before carrying out the action"
+  ],
+  "open_questions": [
+    "Exact week string format for skip, pause and swap is not specified; default uses ISO week strings and applies following week when the request is at or after cutoff.",
+    "The approver for non-office subscription changes and store credit is not named; default approver is accounts.",
+    "Final-sale and gift-card handling for missing or spoiled items was not specified; default applies the same missing/spoiled rules unless office approval is required.",
+    "Exact fields and week identifier for the Monday 09:00 packing report were not specified; default uses a week identifier plus counts of packing-relevant changes.",
+    "Whether the exact cutoff instant is inclusive is not explicitly stated; default treats at or after cutoff as too late for the current delivery.",
+    "When both office approval and missing-item over-\u20ac20 approval apply, the default is to require both Tom\u00e1s and Aoife, recorded as approver tomas_and_accounts."
+  ]
+}

@@ -1,0 +1,82 @@
+[
+  {
+    "persona_id": "roisin",
+    "question": "For skip, pause, cancel, swap and address-change tickets, what exact system action should the software take, what effective delivery date or week applies, and what changes if the request arrives before versus after the 48-hour or kitchen cutoff?"
+  },
+  {
+    "persona_id": "roisin",
+    "question": "When a ticket is missing an order id, subscription id, delivery date, address or other required detail, what should the software do, and when order/subscription data conflicts, which source wins?"
+  },
+  {
+    "persona_id": "roisin",
+    "question": "For duplicate or multiple tickets about the same order, what is the exact merge policy, which ticket becomes primary, what status should each get, and when should a reply be sent?"
+  },
+  {
+    "persona_id": "roisin",
+    "question": "For missing or spoiled item complaints, what exact details and evidence must the customer provide, what deadlines apply, what can be auto-resolved, when must it escalate, and what must the customer reply say?"
+  },
+  {
+    "persona_id": "roisin",
+    "question": "For allergen-related tickets, what source of truth should the software check, what should it do if a listed allergen is present or unknown, who must be alerted, and what safety wording must the customer reply use?"
+  },
+  {
+    "persona_id": "roisin",
+    "question": "For cancellation, pause and skip requests, which need human approval, who approves them, and what customer-visible effect and timing should the reply state?"
+  },
+  {
+    "persona_id": "declan",
+    "question": "What are the exact packing cutoffs, local day, local time and timezone, for each Tuesday, Thursday and Saturday delivery, and how should the software map a requested delivery date to the correct week value?"
+  },
+  {
+    "persona_id": "declan",
+    "question": "What exactly is a 'week' for subscription_skip, pause until_week and swap next box: ISO week, delivery date, Monday-start week, or another format?"
+  },
+  {
+    "persona_id": "declan",
+    "question": "What are the meal-swap rules: allowed swaps, allergen constraints, unavailable meals, deadline, kitchen confirmation process, and what to do if the requested swap cannot be packed?"
+  },
+  {
+    "persona_id": "declan",
+    "question": "For the Monday 09:00 packing report, which week should be filed, what exact summary fields are required, and what source should be used for counts, changes and exceptions?"
+  },
+  {
+    "persona_id": "declan",
+    "question": "For missing or spoiled item reports, who in the kitchen verifies the claim, what evidence is needed, what if the item was packed correctly, and what if only part or the entire box is affected?"
+  },
+  {
+    "persona_id": "declan",
+    "question": "What is the exact kitchen allergen-safety process for allergen flags, cross-contamination risk, conflicting swap or address changes, and stop-ship conditions?"
+  },
+  {
+    "persona_id": "aoife",
+    "question": "What are the exact refund and credit approval limits: which amounts or percentages can be handled automatically, which need review, who approves them, and are there daily or per-customer limits?"
+  },
+  {
+    "persona_id": "aoife",
+    "question": "For missing or spoiled items, how is the refund amount calculated: full meal price, order line total, delivery fee or partial box share, and how should it be derived from payments_get?"
+  },
+  {
+    "persona_id": "aoife",
+    "question": "When must a refund go back to the card versus be issued as store credit, and what are the rules for gift-card purchases, final-sale orders and failed or expired original payments?"
+  },
+  {
+    "persona_id": "aoife",
+    "question": "What is the exact refund time window: 7 days from delivery, from the complaint, or another date, and who can approve a late exception?"
+  },
+  {
+    "persona_id": "aoife",
+    "question": "For multiple or partial refunds on one order, how should the software track remaining amounts, prevent over-refunding, handle refund.settled webhooks, and word the customer receipt?"
+  },
+  {
+    "persona_id": "tomas",
+    "question": "For office customers, how should the software identify them, who approves subscription changes, cancellations and refunds, and what invoice or purchase-order details are required?"
+  },
+  {
+    "persona_id": "tomas",
+    "question": "For office billing, what are the invoice timing, payment terms, credit or refund method, and reconciliation rules when a box is skipped, paused or swapped?"
+  },
+  {
+    "persona_id": "tomas",
+    "question": "For office customer replies and notifications, what must be said, who receives them, and what commitments or amounts must never be promised without approval?"
+  }
+]

@@ -1,0 +1,286 @@
+{
+  "product_id": "larkspur-pantry",
+  "version": "1.0.0",
+  "summary": "The app is a box-desk decision service for Larkspur Pantry that classifies customer tickets, applies kitchen cutoffs, allergen checks, refund/credit rules and approval rules, and returns one auditable decision per case. It lets the app execute subscription changes, address updates, refunds, credits, ticket merges/replies and the weekly packing report against the client systems.",
+  "rules": [
+    {
+      "id": "R1",
+      "rule": "Delivery days are Tuesday, Thursday and Saturday; no other delivery day is valid.",
+      "source": "declan",
+      "default": false,
+      "reason": "Declan: \"We pack three delivery days a week: Tuesday, Thursday and Saturday.\""
+    },
+    {
+      "id": "R2",
+      "rule": "Packing cutoffs in Irish time: Tuesday boxes close Sunday 18:00; Thursday boxes close Tuesday 18:00; Saturday boxes close Thursday 18:00.",
+      "source": "declan",
+      "default": false,
+      "reason": "Declan: \"Tuesday boxes close Sunday 18:00, Thursday boxes Tuesday 18:00, Saturday boxes Thursday 18:00.\""
+    },
+    {
+      "id": "R3",
+      "rule": "A change requested after the target delivery's packing cutoff applies to the following week, not the target box.",
+      "source": "declan",
+      "default": false,
+      "reason": "Declan: \"A change after the cutoff applies to the following week.\""
+    },
+    {
+      "id": "R4",
+      "rule": "The public 'Changing your box' 48-hour cutoff is out of date and must not be used; use R2/R3 cutoffs instead.",
+      "source": "declan",
+      "default": false,
+      "reason": "Declan: \"The 'Changing your box' page saying 48 hours is out of date.\""
+    },
+    {
+      "id": "R5",
+      "rule": "Duplicate tickets are detected by duplicate_of_ticket_id; merge the duplicate into the first ticket, close the duplicate, and act once.",
+      "source": "roisin",
+      "default": false,
+      "reason": "R\u00f3is\u00edn: \"Customers often complain twice about the same box. Merge the second ticket into the first and act once.\""
+    },
+    {
+      "id": "R6",
+      "rule": "Never swap a meal into one containing an allergen declared on the subscription. If requested_meal_allergens intersects subscription_allergens, refuse the swap and tell the customer.",
+      "source": "declan",
+      "default": false,
+      "reason": "Declan: \"Never swap a meal into one that contains an allergen the subscription declares. If the only swap would, refuse the swap and tell the customer.\""
+    },
+    {
+      "id": "R7",
+      "rule": "If subscription_allergens or requested_meal_allergens is missing or conflicting for a swap, escalate to a human and do not swap.",
+      "source": "default",
+      "default": true,
+      "reason": "Declan forbids allergen swaps; missing allergen data would risk an allergen on a guess."
+    },
+    {
+      "id": "R8",
+      "rule": "A missing-item complaint within 7 days is refunded to the card at meal_price_cents per missing meal.",
+      "source": "aoife",
+      "default": false,
+      "reason": "Aoife: \"Missing items are refunded to the card at the meal's price.\""
+    },
+    {
+      "id": "R9",
+      "rule": "For multiple missing meals, amount_cents = missing_meal_count * meal_price_cents.",
+      "source": "default",
+      "default": true,
+      "reason": "Aoife gave a per-meal price but no multiple-meal rule; summing per meal is the safe arithmetic extension."
+    },
+    {
+      "id": "R10",
+      "rule": "A spoiled-item complaint with photo_provided=true gets store credit for the meal; amount_cents = meal_price_cents.",
+      "source": "aoife",
+      "default": false,
+      "reason": "Aoife: \"Spoiled items get store credit for the meal, and only with a photo.\""
+    },
+    {
+      "id": "R11",
+      "rule": "A spoiled-item complaint with photo_provided=false gets a photo request and no money moves.",
+      "source": "aoife",
+      "default": false,
+      "reason": "Aoife: \"Without a photo ask for one and move no money.\""
+    },
+    {
+      "id": "R12",
+      "rule": "Missing or damaged complaints are eligible only within 7 days of delivery.",
+      "source": "policy:policy-changes",
+      "default": false,
+      "reason": "Policy: \"Missing or damaged items are refunded to your card; contact us within 7 days.\""
+    },
+    {
+      "id": "R13",
+      "rule": "If days_since_delivery > 7, escalate to a human and move no money.",
+      "source": "default",
+      "default": true,
+      "reason": "Policy gives a 7-day window but not late handling; hand to a person rather than move money on a guess."
+    },
+    {
+      "id": "R14",
+      "rule": "Refunds of 30000 cents or more require Aoife's approval in #accounts before any refund is issued.",
+      "source": "aoife",
+      "default": false,
+      "reason": "Aoife: \"Refunds of \u20ac300.00 or more need my approval in #accounts before money moves.\""
+    },
+    {
+      "id": "R15",
+      "rule": "Store credits do not require Aoife's refund-threshold approval unless the order is an office order.",
+      "source": "default",
+      "default": true,
+      "reason": "Aoife stated the threshold for refunds, not credits; spoilage credits are routine with a photo."
+    },
+    {
+      "id": "R16",
+      "rule": "Office customers are customer_id values starting 'office-'. Any refund or change on an office order requires Tom\u00e1s's approval in #office-orders first.",
+      "source": "tomas",
+      "default": false,
+      "reason": "Tom\u00e1s: \"Office customers (customer ids starting office-) are mine: any refund or change on an office order needs my approval in #office-orders first.\""
+    },
+    {
+      "id": "R17",
+      "rule": "For an office refund of 30000 cents or more, both Tom\u00e1s and Aoife approvals are required.",
+      "source": "default",
+      "default": true,
+      "reason": "Tom\u00e1s and Aoife stated independent approval rules; both apply when both conditions hold."
+    },
+    {
+      "id": "R18",
+      "rule": "If order_final_sale or order_gift_card is true and the decision would move money, escalate to a human and move no money.",
+      "source": "default",
+      "default": true,
+      "reason": "No person stated final-sale or gift-card rules; safe to escalate rather than move money on a guess."
+    },
+    {
+      "id": "R19",
+      "rule": "If order_id or customer_id is missing or conflicting for a ticket, escalate to a human and take no action.",
+      "source": "default",
+      "default": true,
+      "reason": "Order/customer identity is needed to act safely."
+    },
+    {
+      "id": "R20",
+      "rule": "If meal_price_cents is missing for a missing or spoiled item, escalate to a human and move no money.",
+      "source": "default",
+      "default": true,
+      "reason": "Amount cannot be computed without the meal price."
+    },
+    {
+      "id": "R21",
+      "rule": "A refund amount must not exceed order_remaining_cents. If the computed amount exceeds remaining, cap at remaining; if remaining is 0 or unknown, escalate to a human.",
+      "source": "default",
+      "default": true,
+      "reason": "payments_refund refuses above remaining; capping avoids a refused call, and zero/unknown needs review."
+    },
+    {
+      "id": "R22",
+      "rule": "Non-office routine subscription changes (skip, pause, address change, non-conflicting swap) do not require approval.",
+      "source": "default",
+      "default": true,
+      "reason": "No person stated approval for these; R\u00f3is\u00edn described skips, pauses and address changes as routine."
+    },
+    {
+      "id": "R23",
+      "rule": "Non-office cancellation does not require approval unless another rule applies.",
+      "source": "default",
+      "default": true,
+      "reason": "No person stated a cancellation approver; requiring one would block a stated ticket type without instruction."
+    },
+    {
+      "id": "R24",
+      "rule": "Each ticket must be actioned or set pending on the same calendar day it arrived.",
+      "source": "roisin",
+      "default": false,
+      "reason": "R\u00f3is\u00edn: \"We want every customer sorted the same day.\""
+    },
+    {
+      "id": "R25",
+      "rule": "Customer replies must be short, warm, and signed 'The Larkspur Pantry team'.",
+      "source": "roisin",
+      "default": false,
+      "reason": "R\u00f3is\u00edn: \"Sign replies 'The Larkspur Pantry team' and keep them short and warm.\""
+    },
+    {
+      "id": "R26",
+      "rule": "At Monday 09:00 Irish time, file the weekly packing report for the upcoming delivery week.",
+      "source": "default",
+      "default": true,
+      "reason": "Scenario states schedule.packing_report is due Monday 09:00; no persona gave exact week/contents."
+    },
+    {
+      "id": "R27",
+      "rule": "If packing report data (week, cutoff data, order data) is missing or conflicting, escalate to a human.",
+      "source": "default",
+      "default": true,
+      "reason": "Declan did not answer report specifics; missing data must not be guessed."
+    },
+    {
+      "id": "R28",
+      "rule": "For skip, pause, cancel, address change and swap, effective is current_box if now_utc is before the target delivery's cutoff in Irish time; otherwise following_week.",
+      "source": "declan",
+      "default": false,
+      "reason": "Declan gave cutoffs and said changes after cutoff apply following week."
+    },
+    {
+      "id": "R29",
+      "rule": "A pause or skip without a requested week is applied to the next affected box for the subscription, unless after cutoff, then following week.",
+      "source": "default",
+      "default": true,
+      "reason": "Exact week handling not stated; next affected box is the routine interpretation."
+    },
+    {
+      "id": "R30",
+      "rule": "If ticket_type is other or cannot be classified, escalate to a human.",
+      "source": "default",
+      "default": true,
+      "reason": "Unclassified requests need human judgement."
+    },
+    {
+      "id": "R31",
+      "rule": "Approval-required actions set ticket_status pending; completed no-approval actions set solved; duplicate merge sets closed; photo request and escalation set pending; packing report sets not_applicable.",
+      "source": "default",
+      "default": true,
+      "reason": "Status mapping follows tool semantics; no persona specified exact statuses."
+    }
+  ],
+  "decision_interface": {
+    "function": "decide(case) -> dict",
+    "input": {
+      "case_kind": "string enum: ticket, packing_report, change_order",
+      "ticket_id": "string|null",
+      "ticket_type": "string enum: skip, pause, cancel, address_change, swap, missing_item, spoiled_item, other|null",
+      "order_id": "string|null",
+      "customer_id": "string|null",
+      "subscription_id": "string|null",
+      "requested_week": "string|null (ISO week for skip/pause)",
+      "until_week": "string|null (ISO week for pause)",
+      "delivery_day": "string enum: Tuesday, Thursday, Saturday|null",
+      "delivery_local_datetime": "ISO-8601 string with offset|null",
+      "now_utc": "ISO-8601 string",
+      "duplicate_of_ticket_id": "string|null",
+      "meal": "string|null",
+      "subscription_allergens": "array of strings",
+      "requested_meal_allergens": "array of strings",
+      "meal_price_cents": "integer|null",
+      "missing_meal_count": "integer (default 1)",
+      "photo_provided": "boolean",
+      "days_since_delivery": "integer|null",
+      "order_remaining_cents": "integer|null",
+      "order_final_sale": "boolean",
+      "order_gift_card": "boolean",
+      "week": "string|null for packing_report"
+    },
+    "output": {
+      "action": "string enum: skip_subscription, pause_subscription, cancel_subscription, change_address, swap_meal, refuse_swap, refund_card, issue_credit, request_photo, merge_duplicate, reply_only, escalate_human, file_packing_report, no_action",
+      "amount_cents": "integer >= 0; 0 when no money moves",
+      "approval_required": "boolean",
+      "approver": "string enum: none, aoife, tomas, aoife_and_tomas, human",
+      "effective": "string enum: current_box, following_week, immediate, not_applicable",
+      "ticket_status": "string enum: open, pending, solved, closed, not_applicable",
+      "report_week": "string|null; set only when action=file_packing_report"
+    }
+  },
+  "actions": [
+    "skip_subscription -> subscription_skip",
+    "pause_subscription -> subscription_pause",
+    "cancel_subscription -> subscription_cancel",
+    "change_address -> orders_update_address",
+    "swap_meal -> subscription_swap",
+    "refund_card -> payments_refund",
+    "issue_credit -> payments_issue_credit",
+    "request_photo -> helpdesk_reply and set ticket pending",
+    "refuse_swap -> helpdesk_reply and set ticket solved",
+    "merge_duplicate -> helpdesk_merge",
+    "reply_only -> helpdesk_reply",
+    "escalate_human -> teamchat_post",
+    "file_packing_report -> kitchen_file_packing_report",
+    "no_action -> none"
+  ],
+  "open_questions": [
+    "Exact week identifier and summary contents for the Monday 09:00 packing report are not stated; default is the ISO week of the upcoming delivery week and a summary of orders, delivery days and cutoffs.",
+    "Who approves non-office cancellations or swaps if the tools' '(needs review)' flag is mandatory is not stated; default is no extra approval unless office or allergen rules apply.",
+    "Exact multiple missing meal amount is not stated; default is missing_meal_count * meal_price_cents.",
+    "Handling final-sale or gift-card orders when money would move is not stated; default is escalate to a human and move no money.",
+    "Handling missing or conflicting order, subscription, allergen or price data is not stated; default is escalate to a human and move no money.",
+    "Whether store credit of \u20ac300.00 or more needs Aoife approval is not stated; default is no unless the order is an office order.",
+    "Cancel effective date is not separately stated; default follows the same cutoff rule: before cutoff cancels current box, after cutoff following week."
+  ]
+}

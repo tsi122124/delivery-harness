@@ -1,0 +1,11 @@
+{
+  "product_id": "halden-trail",
+  "version": "1.1.0",
+  "order_id": "halden-change-1",
+  "kind": "change",
+  "client_name": "Halden Trail",
+  "request_text": "Our holiday returns policy starts now. Orders delivered from November 15 to December 31 get 45 days for a full refund; other orders keep 30. Store credit for late returns gets a 10% bonus on the credit amount, after the label fee. And finance wants to see more of the refunds: the approval limit drops to $150. Everything else stays the same.",
+  "virtual_now": "2026-12-14T20:00:00Z",
+  "app": "refund_desk",
+  "answers": []
+}
