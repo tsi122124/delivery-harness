@@ -1,0 +1,4 @@
+................F.......                                                 [100%]
+=========================== short test summary info ===========================
+FAILED ..\..\..\..\..\..\..\..\harness\examiner_runner.py::test_examiner_check[T17-R10]
+1 failed, 23 passed in 0.14s

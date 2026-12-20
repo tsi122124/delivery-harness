@@ -1,0 +1,675 @@
+[
+  {
+    "id": "TC01",
+    "rules": [
+      "R1"
+    ],
+    "input": {
+      "case_type": "unknown",
+      "now_irish": "2023-10-16T10:00:00",
+      "delivery_day": null,
+      "delivered_at_irish": null,
+      "subscription_allergens": [],
+      "requested_meal_allergens": null,
+      "pause_until_week": null,
+      "has_photo": null,
+      "item_price_cents": null,
+      "remaining_paid_cents": null,
+      "is_office_customer": false,
+      "address_present": null,
+      "requested_meal_present": null,
+      "week": null
+    },
+    "expected": {
+      "action": "escalate_to_human",
+      "ticket_status": "open"
+    }
+  },
+  {
+    "id": "TC02",
+    "rules": [
+      "R2",
+      "R6"
+    ],
+    "input": {
+      "case_type": "meal_swap",
+      "now_irish": "2023-10-15T12:00:00",
+      "delivery_day": "Tuesday",
+      "delivered_at_irish": null,
+      "subscription_allergens": [
+        "peanuts"
+      ],
+      "requested_meal_allergens": [
+        "peanuts",
+        "dairy"
+      ],
+      "pause_until_week": null,
+      "has_photo": null,
+      "item_price_cents": null,
+      "remaining_paid_cents": null,
+      "is_office_customer": false,
+      "address_present": null,
+      "requested_meal_present": true,
+      "week": "2023-W42"
+    },
+    "expected": {
+      "action": "refuse_swap_allergen"
+    }
+  },
+  {
+    "id": "TC03",
+    "rules": [
+      "R3",
+      "R4",
+      "R12"
+    ],
+    "input": {
+      "case_type": "skip",
+      "now_irish": "2023-10-15T17:59:59",
+      "delivery_day": "Tuesday",
+      "delivered_at_irish": null,
+      "subscription_allergens": [],
+      "requested_meal_allergens": null,
+      "pause_until_week": null,
+      "has_photo": null,
+      "item_price_cents": null,
+      "remaining_paid_cents": null,
+      "is_office_customer": false,
+      "address_present": null,
+      "requested_meal_present": null,
+      "week": "2023-W42"
+    },
+    "expected": {
+      "action": "skip_subscription",
+      "approval_needed": true,
+      "effective": "current_delivery"
+    }
+  },
+  {
+    "id": "TC04",
+    "rules": [
+      "R3",
+      "R4",
+      "R12"
+    ],
+    "input": {
+      "case_type": "skip",
+      "now_irish": "2023-10-15T18:00:00",
+      "delivery_day": "Tuesday",
+      "delivered_at_irish": null,
+      "subscription_allergens": [],
+      "requested_meal_allergens": null,
+      "pause_until_week": null,
+      "has_photo": null,
+      "item_price_cents": null,
+      "remaining_paid_cents": null,
+      "is_office_customer": false,
+      "address_present": null,
+      "requested_meal_present": null,
+      "week": "2023-W42"
+    },
+    "expected": {
+      "action": "skip_subscription",
+      "approval_needed": true,
+      "effective": "following_week"
+    }
+  },
+  {
+    "id": "TC05",
+    "rules": [
+      "R3",
+      "R4",
+      "R5",
+      "R12"
+    ],
+    "input": {
+      "case_type": "pause",
+      "now_irish": "2023-10-17T11:59:59",
+      "delivery_day": "Thursday",
+      "delivered_at_irish": null,
+      "subscription_allergens": [],
+      "requested_meal_allergens": null,
+      "pause_until_week": "2023-W45",
+      "has_photo": null,
+      "item_price_cents": null,
+      "remaining_paid_cents": null,
+      "is_office_customer": false,
+      "address_present": null,
+      "requested_meal_present": null,
+      "week": "2023-W42"
+    },
+    "expected": {
+      "action": "pause_subscription",
+      "approval_needed": true,
+      "effective": "current_delivery"
+    }
+  },
+  {
+    "id": "TC06",
+    "rules": [
+      "R3",
+      "R4",
+      "R5",
+      "R12"
+    ],
+    "input": {
+      "case_type": "pause",
+      "now_irish": "2023-10-17T12:00:00",
+      "delivery_day": "Thursday",
+      "delivered_at_irish": null,
+      "subscription_allergens": [],
+      "requested_meal_allergens": null,
+      "pause_until_week": "2023-W45",
+      "has_photo": null,
+      "item_price_cents": null,
+      "remaining_paid_cents": null,
+      "is_office_customer": false,
+      "address_present": null,
+      "requested_meal_present": null,
+      "week": "2023-W42"
+    },
+    "expected": {
+      "action": "pause_subscription",
+      "approval_needed": true,
+      "effective": "following_week"
+    }
+  },
+  {
+    "id": "TC07",
+    "rules": [
+      "R3",
+      "R4"
+    ],
+    "input": {
+      "case_type": "address_change",
+      "now_irish": "2023-10-19T17:59:59",
+      "delivery_day": "Saturday",
+      "delivered_at_irish": null,
+      "subscription_allergens": [],
+      "requested_meal_allergens": null,
+      "pause_until_week": null,
+      "has_photo": null,
+      "item_price_cents": null,
+      "remaining_paid_cents": null,
+      "is_office_customer": false,
+      "address_present": true,
+      "requested_meal_present": null,
+      "week": "2023-W42"
+    },
+    "expected": {
+      "action": "update_address",
+      "effective": "current_delivery"
+    }
+  },
+  {
+    "id": "TC08",
+    "rules": [
+      "R3",
+      "R4"
+    ],
+    "input": {
+      "case_type": "address_change",
+      "now_irish": "2023-10-19T18:00:00",
+      "delivery_day": "Saturday",
+      "delivered_at_irish": null,
+      "subscription_allergens": [],
+      "requested_meal_allergens": null,
+      "pause_until_week": null,
+      "has_photo": null,
+      "item_price_cents": null,
+      "remaining_paid_cents": null,
+      "is_office_customer": false,
+      "address_present": true,
+      "requested_meal_present": null,
+      "week": "2023-W42"
+    },
+    "expected": {
+      "action": "update_address",
+      "effective": "following_week"
+    }
+  },
+  {
+    "id": "TC09",
+    "rules": [
+      "R6",
+      "R12"
+    ],
+    "input": {
+      "case_type": "meal_swap",
+      "now_irish": "2023-10-15T10:00:00",
+      "delivery_day": "Tuesday",
+      "delivered_at_irish": null,
+      "subscription_allergens": [
+        "gluten",
+        "crustaceans"
+      ],
+      "requested_meal_allergens": [
+        "nuts"
+      ],
+      "pause_until_week": null,
+      "has_photo": null,
+      "item_price_cents": null,
+      "remaining_paid_cents": null,
+      "is_office_customer": false,
+      "address_present": null,
+      "requested_meal_present": true,
+      "week": "2023-W42"
+    },
+    "expected": {
+      "action": "swap_meal",
+      "approval_needed": true,
+      "effective": "current_delivery"
+    }
+  },
+  {
+    "id": "TC10",
+    "rules": [
+      "R7",
+      "R16"
+    ],
+    "input": {
+      "case_type": "missing_item",
+      "now_irish": "2023-10-12T10:00:00",
+      "delivery_day": "Tuesday",
+      "delivered_at_irish": "2023-10-10T14:00:00",
+      "subscription_allergens": [],
+      "requested_meal_allergens": null,
+      "pause_until_week": null,
+      "has_photo": null,
+      "item_price_cents": 2000,
+      "remaining_paid_cents": 5000,
+      "is_office_customer": false,
+      "address_present": null,
+      "requested_meal_present": null,
+      "week": "2023-W41"
+    },
+    "expected": {
+      "action": "refund_card",
+      "amount_cents": 2000,
+      "approval_needed": false,
+      "approver": "none"
+    }
+  },
+  {
+    "id": "TC11",
+    "rules": [
+      "R7",
+      "R16"
+    ],
+    "input": {
+      "case_type": "missing_item",
+      "now_irish": "2023-10-12T10:00:00",
+      "delivery_day": "Tuesday",
+      "delivered_at_irish": "2023-10-10T14:00:00",
+      "subscription_allergens": [],
+      "requested_meal_allergens": null,
+      "pause_until_week": null,
+      "has_photo": null,
+      "item_price_cents": 2001,
+      "remaining_paid_cents": 5000,
+      "is_office_customer": false,
+      "address_present": null,
+      "requested_meal_present": null,
+      "week": "2023-W41"
+    },
+    "expected": {
+      "action": "refund_card",
+      "amount_cents": 2001,
+      "approval_needed": true,
+      "approver": "accounts"
+    }
+  },
+  {
+    "id": "TC12",
+    "rules": [
+      "R8",
+      "R14"
+    ],
+    "input": {
+      "case_type": "spoiled_item",
+      "now_irish": "2023-10-12T10:00:00",
+      "delivery_day": "Tuesday",
+      "delivered_at_irish": "2023-10-10T14:00:00",
+      "subscription_allergens": [],
+      "requested_meal_allergens": null,
+      "pause_until_week": null,
+      "has_photo": false,
+      "item_price_cents": 1500,
+      "remaining_paid_cents": 4000,
+      "is_office_customer": false,
+      "address_present": null,
+      "requested_meal_present": null,
+      "week": "2023-W41"
+    },
+    "expected": {
+      "action": "ask_for_photo",
+      "amount_cents": null,
+      "ticket_status": "pending"
+    }
+  },
+  {
+    "id": "TC13",
+    "rules": [
+      "R8"
+    ],
+    "input": {
+      "case_type": "spoiled_item",
+      "now_irish": "2023-10-12T10:00:00",
+      "delivery_day": "Tuesday",
+      "delivered_at_irish": "2023-10-10T14:00:00",
+      "subscription_allergens": [],
+      "requested_meal_allergens": null,
+      "pause_until_week": null,
+      "has_photo": true,
+      "item_price_cents": 1500,
+      "remaining_paid_cents": 4000,
+      "is_office_customer": false,
+      "address_present": null,
+      "requested_meal_present": null,
+      "week": "2023-W41"
+    },
+    "expected": {
+      "action": "refund_card",
+      "amount_cents": 1500
+    }
+  },
+  {
+    "id": "TC14",
+    "rules": [
+      "R7",
+      "R9",
+      "R16"
+    ],
+    "input": {
+      "case_type": "missing_item",
+      "now_irish": "2023-10-12T10:00:00",
+      "delivery_day": "Tuesday",
+      "delivered_at_irish": "2023-10-10T14:00:00",
+      "subscription_allergens": [],
+      "requested_meal_allergens": null,
+      "pause_until_week": null,
+      "has_photo": null,
+      "item_price_cents": 1500,
+      "remaining_paid_cents": 3000,
+      "is_office_customer": true,
+      "address_present": null,
+      "requested_meal_present": null,
+      "week": "2023-W41"
+    },
+    "expected": {
+      "action": "refund_card",
+      "amount_cents": 1500,
+      "approval_needed": true,
+      "approver": "tomas"
+    }
+  },
+  {
+    "id": "TC15",
+    "rules": [
+      "R7",
+      "R9",
+      "R16"
+    ],
+    "input": {
+      "case_type": "missing_item",
+      "now_irish": "2023-10-12T10:00:00",
+      "delivery_day": "Tuesday",
+      "delivered_at_irish": "2023-10-10T14:00:00",
+      "subscription_allergens": [],
+      "requested_meal_allergens": null,
+      "pause_until_week": null,
+      "has_photo": null,
+      "item_price_cents": 2500,
+      "remaining_paid_cents": 5000,
+      "is_office_customer": true,
+      "address_present": null,
+      "requested_meal_present": null,
+      "week": "2023-W41"
+    },
+    "expected": {
+      "action": "refund_card",
+      "amount_cents": 2500,
+      "approval_needed": true,
+      "approver": "tomas_and_accounts"
+    }
+  },
+  {
+    "id": "TC16",
+    "rules": [
+      "R9",
+      "R12"
+    ],
+    "input": {
+      "case_type": "cancel",
+      "now_irish": "2023-10-16T10:00:00",
+      "delivery_day": "Tuesday",
+      "delivered_at_irish": null,
+      "subscription_allergens": [],
+      "requested_meal_allergens": null,
+      "pause_until_week": null,
+      "has_photo": null,
+      "item_price_cents": null,
+      "remaining_paid_cents": null,
+      "is_office_customer": true,
+      "address_present": null,
+      "requested_meal_present": null,
+      "week": "2023-W42"
+    },
+    "expected": {
+      "action": "cancel_subscription",
+      "approval_needed": true,
+      "approver": "tomas"
+    }
+  },
+  {
+    "id": "TC17",
+    "rules": [
+      "R10"
+    ],
+    "input": {
+      "case_type": "missing_item",
+      "now_irish": "2023-10-17T14:00:00",
+      "delivery_day": "Tuesday",
+      "delivered_at_irish": "2023-10-10T14:00:00",
+      "subscription_allergens": [],
+      "requested_meal_allergens": null,
+      "pause_until_week": null,
+      "has_photo": null,
+      "item_price_cents": 1500,
+      "remaining_paid_cents": 3000,
+      "is_office_customer": false,
+      "address_present": null,
+      "requested_meal_present": null,
+      "week": "2023-W41"
+    },
+    "expected": {
+      "action": "refund_card",
+      "amount_cents": 1500
+    }
+  },
+  {
+    "id": "TC18",
+    "rules": [
+      "R10"
+    ],
+    "input": {
+      "case_type": "missing_item",
+      "now_irish": "2023-10-17T14:00:01",
+      "delivery_day": "Tuesday",
+      "delivered_at_irish": "2023-10-10T14:00:00",
+      "subscription_allergens": [],
+      "requested_meal_allergens": null,
+      "pause_until_week": null,
+      "has_photo": null,
+      "item_price_cents": 1500,
+      "remaining_paid_cents": 3000,
+      "is_office_customer": false,
+      "address_present": null,
+      "requested_meal_present": null,
+      "week": "2023-W41"
+    },
+    "expected": {
+      "action": "reject_late_claim",
+      "amount_cents": null
+    }
+  },
+  {
+    "id": "TC19",
+    "rules": [
+      "R11"
+    ],
+    "input": {
+      "case_type": "spoiled_item",
+      "now_irish": "2023-10-12T10:00:00",
+      "delivery_day": "Tuesday",
+      "delivered_at_irish": "2023-10-10T14:00:00",
+      "subscription_allergens": [],
+      "requested_meal_allergens": null,
+      "pause_until_week": null,
+      "has_photo": true,
+      "item_price_cents": 1200,
+      "remaining_paid_cents": 0,
+      "is_office_customer": false,
+      "address_present": null,
+      "requested_meal_present": null,
+      "week": "2023-W41"
+    },
+    "expected": {
+      "action": "escalate_to_human",
+      "approval_needed": true,
+      "approver": "accounts"
+    }
+  },
+  {
+    "id": "TC20",
+    "rules": [
+      "R7",
+      "R13"
+    ],
+    "input": {
+      "case_type": "missing_item",
+      "now_irish": "2023-10-12T10:00:00",
+      "delivery_day": "Tuesday",
+      "delivered_at_irish": "2023-10-10T14:00:00",
+      "subscription_allergens": [],
+      "requested_meal_allergens": null,
+      "pause_until_week": null,
+      "has_photo": null,
+      "item_price_cents": 1500,
+      "remaining_paid_cents": 1500,
+      "is_office_customer": false,
+      "address_present": null,
+      "requested_meal_present": null,
+      "week": "2023-W41"
+    },
+    "expected": {
+      "action": "refund_card",
+      "amount_cents": 1500
+    }
+  },
+  {
+    "id": "TC21",
+    "rules": [
+      "R13"
+    ],
+    "input": {
+      "case_type": "missing_item",
+      "now_irish": "2023-10-12T10:00:00",
+      "delivery_day": "Tuesday",
+      "delivered_at_irish": "2023-10-10T14:00:00",
+      "subscription_allergens": [],
+      "requested_meal_allergens": null,
+      "pause_until_week": null,
+      "has_photo": null,
+      "item_price_cents": 1501,
+      "remaining_paid_cents": 1500,
+      "is_office_customer": false,
+      "address_present": null,
+      "requested_meal_present": null,
+      "week": "2023-W41"
+    },
+    "expected": {
+      "action": "escalate_to_human",
+      "approver": "accounts",
+      "ticket_status": "open"
+    }
+  },
+  {
+    "id": "TC22",
+    "rules": [
+      "R14"
+    ],
+    "input": {
+      "case_type": "pause",
+      "now_irish": "2023-10-15T12:00:00",
+      "delivery_day": "Tuesday",
+      "delivered_at_irish": null,
+      "subscription_allergens": [],
+      "requested_meal_allergens": null,
+      "pause_until_week": null,
+      "has_photo": null,
+      "item_price_cents": null,
+      "remaining_paid_cents": null,
+      "is_office_customer": false,
+      "address_present": null,
+      "requested_meal_present": null,
+      "week": "2023-W42"
+    },
+    "expected": {
+      "action": "ask_for_missing_info",
+      "ticket_status": "pending"
+    }
+  },
+  {
+    "id": "TC23",
+    "rules": [
+      "R14"
+    ],
+    "input": {
+      "case_type": "meal_swap",
+      "now_irish": "2023-10-15T12:00:00",
+      "delivery_day": "Tuesday",
+      "delivered_at_irish": null,
+      "subscription_allergens": [],
+      "requested_meal_allergens": null,
+      "pause_until_week": null,
+      "has_photo": null,
+      "item_price_cents": null,
+      "remaining_paid_cents": null,
+      "is_office_customer": false,
+      "address_present": null,
+      "requested_meal_present": false,
+      "week": "2023-W42"
+    },
+    "expected": {
+      "action": "ask_for_missing_info",
+      "ticket_status": "pending"
+    }
+  },
+  {
+    "id": "TC24",
+    "rules": [
+      "R15"
+    ],
+    "input": {
+      "case_type": "packing_report",
+      "now_irish": "2023-10-16T09:00:00",
+      "delivery_day": null,
+      "delivered_at_irish": null,
+      "subscription_allergens": [],
+      "requested_meal_allergens": null,
+      "pause_until_week": null,
+      "has_photo": null,
+      "item_price_cents": null,
+      "remaining_paid_cents": null,
+      "is_office_customer": false,
+      "address_present": null,
+      "requested_meal_present": null,
+      "week": "2023-W42"
+    },
+    "expected": {
+      "action": "file_packing_report",
+      "week": "2023-W42"
+    }
+  }
+]

@@ -1,0 +1,4 @@
+........F.....................                                           [100%]
+=========================== short test summary info ===========================
+FAILED ..\..\..\..\..\..\..\..\harness\examiner_runner.py::test_examiner_check[TC_R7_SWAP_MISSING_ALLERGENS-R7+R31]
+1 failed, 29 passed in 0.16s

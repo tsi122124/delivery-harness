@@ -59,7 +59,7 @@ Before a build counts as an attempt, **free checks** run locally at no model cos
 
 A failing build gets up to 2 self-fixes and is never handed over broken.
 
-**The examiner keeps builders out.** `examiner.py` asks a model from another family to write check cases from the **mold alone**. It never sees the code. The checks are stored in the run's folder under `checks/<version>/`, outside the product repo the builder works in, together with a SHA-256 of the mold they were written from. The gate (`pipeline.py`) runs the builder's tests and then the examiner's checks through `examiner_runner.py`, with pytest `--tb=no`. A rejected build learns which checks failed and their inputs, never the expected answers, so the gate stays a test whose answers the builder never saw. The builder gets 5 attempts.
+**The examiner keeps builders out.** `examiner.py` asks a model from another family to write check cases from the **mold alone**. It never sees the code. The checks are stored in the run's folder under `checks/<version>/`, outside the product repo the builder works in, together with a SHA-256 of the mold they were written from. `scripts/export_records.py` copies them, with the gate's record of every attempt, into the harness repo under `checks/<scenario>__<run_id>/`, and each check lists the rules it covers. The gate (`pipeline.py`) runs the builder's tests and then the examiner's checks through `examiner_runner.py`, with pytest `--tb=no`. A rejected build learns which checks failed and their inputs, never the expected answers, so the gate stays a test whose answers the builder never saw. The builder gets 5 attempts.
 
 ## 5. Deployment and traffic
 

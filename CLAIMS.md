@@ -8,7 +8,7 @@
 | Every delivery is answered exactly once per request id, and a repeat gets the first answer | `harness/contract.py` (`deliver`), `tests/test_contract.py`. All 311 run 7 deliveries are in `deliveries/larkspur-pantry__01a29109….csv`, one row each |
 | Every write to the client's systems carries an idempotency key and passes a schema check first | `harness/guard.py`, `tests/test_guard.py`, the idempotency keys in `workdir/runs/<run>/world-calls.jsonl` |
 | An app crash becomes an honest "not finished" answer, never a missed delivery | `harness/runtime.py` (`answer_safely`), `tests/test_app.py` |
-| The examiner writes checks from the mold only and never sees the code. The builder never sees expected answers | `harness/examiner.py`, `harness/examiner_runner.py`, `tests/test_supervised.py` |
+| The examiner writes checks from the mold only and never sees the code. The builder never sees expected answers | `harness/examiner.py`, `harness/examiner_runner.py`, `tests/test_supervised.py`. Each Larkspur run's checks, the rules each check covers, the examiner's call, the mold hash and the gate's record of every attempt are in `checks/<scenario>__<run_id>/` |
 | A change goes live without dropping a delivery (Halden) | `deliveries/halden-trail__01a27efa….csv`: 24 deliveries on 1.0.0, 23 on 1.1.0, none dropped |
 | Spend is capped and booked from the provider's own charge | `harness/models.py`, `tests/test_models.py`, `ledger/model_calls.jsonl` (1.071539 USD in total) |
 | Figures reconcile: booked calls against the ledger for every run | `scripts/summarize_results.py`, "Builder cost per run" table |
@@ -37,6 +37,7 @@
 10. **GitHub from this machine times out at times.** Run 7's issue was never closed because of it, and run 6's repo `larkspur-pantry-88db2e91` stayed empty. The empty repos `larkspur-pantry-45c920e2`, `-44e67e65` and `-fb9e10df` are from runs that never released.
 11. **One test was flaky once** (`test_release_from_the_home_is_gated_pushed_reported_and_closed`, a JSONDecodeError). It passed on the rerun and in every full run since.
 12. **The ledger's build `cost_usd` is a running total** per order, not the cost of one attempt. `summarize_results.py` no longer sums it.
+13. **The Halden runs' checks were not kept.** Their run folders hold no `checks/` or `gates/` files, so `checks/` covers the Larkspur runs only. The Halden gate results are in its ledger rows.
 
 ## A note to the client (Larkspur Pantry)
 

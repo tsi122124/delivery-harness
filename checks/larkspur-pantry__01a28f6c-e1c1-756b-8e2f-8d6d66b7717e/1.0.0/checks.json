@@ -1,0 +1,1218 @@
+[
+  {
+    "id": "TC_R1_R2_BEFORE_TUE",
+    "rules": [
+      "R1",
+      "R2",
+      "R22",
+      "R28",
+      "R31"
+    ],
+    "input": {
+      "case_kind": "ticket",
+      "ticket_id": "T101",
+      "ticket_type": "skip",
+      "order_id": "ORD-101",
+      "customer_id": "CUST-101",
+      "subscription_id": "SUB-101",
+      "requested_week": "2024-W03",
+      "until_week": null,
+      "delivery_day": "Tuesday",
+      "delivery_local_datetime": "2024-01-16T10:00:00+00:00",
+      "now_utc": "2024-01-14T17:59:00Z",
+      "duplicate_of_ticket_id": null,
+      "meal": null,
+      "subscription_allergens": [],
+      "requested_meal_allergens": [],
+      "meal_price_cents": null,
+      "missing_meal_count": 1,
+      "photo_provided": false,
+      "days_since_delivery": null,
+      "order_remaining_cents": null,
+      "order_final_sale": false,
+      "order_gift_card": false,
+      "week": null
+    },
+    "expected": {
+      "action": "skip_subscription",
+      "amount_cents": 0,
+      "approval_required": false,
+      "approver": "none",
+      "effective": "current_box",
+      "ticket_status": "solved"
+    }
+  },
+  {
+    "id": "TC_R2_R3_AFTER_TUE",
+    "rules": [
+      "R2",
+      "R3",
+      "R22",
+      "R28",
+      "R31"
+    ],
+    "input": {
+      "case_kind": "ticket",
+      "ticket_id": "T102",
+      "ticket_type": "skip",
+      "order_id": "ORD-102",
+      "customer_id": "CUST-102",
+      "subscription_id": "SUB-102",
+      "requested_week": "2024-W03",
+      "until_week": null,
+      "delivery_day": "Tuesday",
+      "delivery_local_datetime": "2024-01-16T10:00:00+00:00",
+      "now_utc": "2024-01-14T18:01:00Z",
+      "duplicate_of_ticket_id": null,
+      "meal": null,
+      "subscription_allergens": [],
+      "requested_meal_allergens": [],
+      "meal_price_cents": null,
+      "missing_meal_count": 1,
+      "photo_provided": false,
+      "days_since_delivery": null,
+      "order_remaining_cents": null,
+      "order_final_sale": false,
+      "order_gift_card": false,
+      "week": null
+    },
+    "expected": {
+      "action": "skip_subscription",
+      "amount_cents": 0,
+      "approval_required": false,
+      "approver": "none",
+      "effective": "following_week",
+      "ticket_status": "solved"
+    }
+  },
+  {
+    "id": "TC_R2_THURSDAY_CUTOFF_BEFORE",
+    "rules": [
+      "R1",
+      "R2",
+      "R22",
+      "R28",
+      "R31"
+    ],
+    "input": {
+      "case_kind": "ticket",
+      "ticket_id": "T103",
+      "ticket_type": "address_change",
+      "order_id": "ORD-103",
+      "customer_id": "CUST-103",
+      "subscription_id": "SUB-103",
+      "requested_week": null,
+      "until_week": null,
+      "delivery_day": "Thursday",
+      "delivery_local_datetime": "2024-01-18T10:00:00+00:00",
+      "now_utc": "2024-01-16T17:59:00Z",
+      "duplicate_of_ticket_id": null,
+      "meal": null,
+      "subscription_allergens": [],
+      "requested_meal_allergens": [],
+      "meal_price_cents": null,
+      "missing_meal_count": 1,
+      "photo_provided": false,
+      "days_since_delivery": null,
+      "order_remaining_cents": null,
+      "order_final_sale": false,
+      "order_gift_card": false,
+      "week": null
+    },
+    "expected": {
+      "action": "change_address",
+      "amount_cents": 0,
+      "approval_required": false,
+      "approver": "none",
+      "effective": "current_box",
+      "ticket_status": "solved"
+    }
+  },
+  {
+    "id": "TC_R2_SATURDAY_CUTOFF_AFTER",
+    "rules": [
+      "R1",
+      "R2",
+      "R3",
+      "R22",
+      "R28",
+      "R31"
+    ],
+    "input": {
+      "case_kind": "ticket",
+      "ticket_id": "T104",
+      "ticket_type": "pause",
+      "order_id": "ORD-104",
+      "customer_id": "CUST-104",
+      "subscription_id": "SUB-104",
+      "requested_week": "2024-W03",
+      "until_week": "2024-W05",
+      "delivery_day": "Saturday",
+      "delivery_local_datetime": "2024-01-20T10:00:00+00:00",
+      "now_utc": "2024-01-18T18:05:00Z",
+      "duplicate_of_ticket_id": null,
+      "meal": null,
+      "subscription_allergens": [],
+      "requested_meal_allergens": [],
+      "meal_price_cents": null,
+      "missing_meal_count": 1,
+      "photo_provided": false,
+      "days_since_delivery": null,
+      "order_remaining_cents": null,
+      "order_final_sale": false,
+      "order_gift_card": false,
+      "week": null
+    },
+    "expected": {
+      "action": "pause_subscription",
+      "amount_cents": 0,
+      "approval_required": false,
+      "approver": "none",
+      "effective": "following_week",
+      "ticket_status": "solved"
+    }
+  },
+  {
+    "id": "TC_R4_IGNORE_48_HOUR_RULE",
+    "rules": [
+      "R2",
+      "R4",
+      "R28"
+    ],
+    "input": {
+      "case_kind": "ticket",
+      "ticket_id": "T105",
+      "ticket_type": "skip",
+      "order_id": "ORD-105",
+      "customer_id": "CUST-105",
+      "subscription_id": "SUB-105",
+      "requested_week": "2024-W03",
+      "until_week": null,
+      "delivery_day": "Tuesday",
+      "delivery_local_datetime": "2024-01-16T09:00:00+00:00",
+      "now_utc": "2024-01-14T12:00:00Z",
+      "duplicate_of_ticket_id": null,
+      "meal": null,
+      "subscription_allergens": [],
+      "requested_meal_allergens": [],
+      "meal_price_cents": null,
+      "missing_meal_count": 1,
+      "photo_provided": false,
+      "days_since_delivery": null,
+      "order_remaining_cents": null,
+      "order_final_sale": false,
+      "order_gift_card": false,
+      "week": null
+    },
+    "expected": {
+      "action": "skip_subscription",
+      "effective": "current_box"
+    }
+  },
+  {
+    "id": "TC_R5_DUPLICATE_TICKET",
+    "rules": [
+      "R5",
+      "R31"
+    ],
+    "input": {
+      "case_kind": "ticket",
+      "ticket_id": "T106",
+      "ticket_type": "missing_item",
+      "order_id": "ORD-106",
+      "customer_id": "CUST-106",
+      "subscription_id": "SUB-106",
+      "requested_week": null,
+      "until_week": null,
+      "delivery_day": "Tuesday",
+      "delivery_local_datetime": "2024-01-16T10:00:00+00:00",
+      "now_utc": "2024-01-17T09:00:00Z",
+      "duplicate_of_ticket_id": "T100",
+      "meal": "Pasta",
+      "subscription_allergens": [],
+      "requested_meal_allergens": [],
+      "meal_price_cents": 1200,
+      "missing_meal_count": 1,
+      "photo_provided": false,
+      "days_since_delivery": 1,
+      "order_remaining_cents": 5000,
+      "order_final_sale": false,
+      "order_gift_card": false,
+      "week": null
+    },
+    "expected": {
+      "action": "merge_duplicate",
+      "amount_cents": 0,
+      "approval_required": false,
+      "approver": "none",
+      "effective": "not_applicable",
+      "ticket_status": "closed"
+    }
+  },
+  {
+    "id": "TC_R6_REFUSE_SWAP_ALLERGEN",
+    "rules": [
+      "R6",
+      "R31"
+    ],
+    "input": {
+      "case_kind": "ticket",
+      "ticket_id": "T107",
+      "ticket_type": "swap",
+      "order_id": "ORD-107",
+      "customer_id": "CUST-107",
+      "subscription_id": "SUB-107",
+      "requested_week": "2024-W03",
+      "until_week": null,
+      "delivery_day": "Tuesday",
+      "delivery_local_datetime": "2024-01-16T10:00:00+00:00",
+      "now_utc": "2024-01-14T10:00:00Z",
+      "duplicate_of_ticket_id": null,
+      "meal": "Pad Thai",
+      "subscription_allergens": [
+        "peanuts",
+        "shellfish"
+      ],
+      "requested_meal_allergens": [
+        "peanuts"
+      ],
+      "meal_price_cents": null,
+      "missing_meal_count": 1,
+      "photo_provided": false,
+      "days_since_delivery": null,
+      "order_remaining_cents": null,
+      "order_final_sale": false,
+      "order_gift_card": false,
+      "week": null
+    },
+    "expected": {
+      "action": "refuse_swap",
+      "amount_cents": 0,
+      "approval_required": false,
+      "approver": "none",
+      "ticket_status": "solved"
+    }
+  },
+  {
+    "id": "TC_R6_ALLOW_SWAP_NO_ALLERGEN",
+    "rules": [
+      "R6",
+      "R22",
+      "R28",
+      "R31"
+    ],
+    "input": {
+      "case_kind": "ticket",
+      "ticket_id": "T108",
+      "ticket_type": "swap",
+      "order_id": "ORD-108",
+      "customer_id": "CUST-108",
+      "subscription_id": "SUB-108",
+      "requested_week": "2024-W03",
+      "until_week": null,
+      "delivery_day": "Tuesday",
+      "delivery_local_datetime": "2024-01-16T10:00:00+00:00",
+      "now_utc": "2024-01-14T10:00:00Z",
+      "duplicate_of_ticket_id": null,
+      "meal": "Roast Veggies",
+      "subscription_allergens": [
+        "peanuts"
+      ],
+      "requested_meal_allergens": [
+        "soy"
+      ],
+      "meal_price_cents": null,
+      "missing_meal_count": 1,
+      "photo_provided": false,
+      "days_since_delivery": null,
+      "order_remaining_cents": null,
+      "order_final_sale": false,
+      "order_gift_card": false,
+      "week": null
+    },
+    "expected": {
+      "action": "swap_meal",
+      "amount_cents": 0,
+      "approval_required": false,
+      "approver": "none",
+      "effective": "current_box",
+      "ticket_status": "solved"
+    }
+  },
+  {
+    "id": "TC_R7_SWAP_MISSING_ALLERGENS",
+    "rules": [
+      "R7",
+      "R31"
+    ],
+    "input": {
+      "case_kind": "ticket",
+      "ticket_id": "T109",
+      "ticket_type": "swap",
+      "order_id": "ORD-109",
+      "customer_id": "CUST-109",
+      "subscription_id": "SUB-109",
+      "requested_week": "2024-W03",
+      "until_week": null,
+      "delivery_day": "Tuesday",
+      "delivery_local_datetime": "2024-01-16T10:00:00+00:00",
+      "now_utc": "2024-01-14T10:00:00Z",
+      "duplicate_of_ticket_id": null,
+      "meal": "Curry",
+      "subscription_allergens": [
+        "peanuts"
+      ],
+      "requested_meal_allergens": [],
+      "meal_price_cents": null,
+      "missing_meal_count": 1,
+      "photo_provided": false,
+      "days_since_delivery": null,
+      "order_remaining_cents": null,
+      "order_final_sale": false,
+      "order_gift_card": false,
+      "week": null
+    },
+    "expected": {
+      "action": "escalate_human",
+      "approval_required": true,
+      "approver": "human",
+      "ticket_status": "pending"
+    }
+  },
+  {
+    "id": "TC_R8_R9_MISSING_ITEMS_REFUND",
+    "rules": [
+      "R8",
+      "R9",
+      "R12",
+      "R14",
+      "R21",
+      "R31"
+    ],
+    "input": {
+      "case_kind": "ticket",
+      "ticket_id": "T110",
+      "ticket_type": "missing_item",
+      "order_id": "ORD-110",
+      "customer_id": "CUST-110",
+      "subscription_id": "SUB-110",
+      "requested_week": null,
+      "until_week": null,
+      "delivery_day": "Tuesday",
+      "delivery_local_datetime": "2024-01-16T10:00:00+00:00",
+      "now_utc": "2024-01-19T10:00:00Z",
+      "duplicate_of_ticket_id": null,
+      "meal": "Chicken Tagine",
+      "subscription_allergens": [],
+      "requested_meal_allergens": [],
+      "meal_price_cents": 1250,
+      "missing_meal_count": 3,
+      "photo_provided": false,
+      "days_since_delivery": 3,
+      "order_remaining_cents": 5000,
+      "order_final_sale": false,
+      "order_gift_card": false,
+      "week": null
+    },
+    "expected": {
+      "action": "refund_card",
+      "amount_cents": 3750,
+      "approval_required": false,
+      "approver": "none",
+      "ticket_status": "solved"
+    }
+  },
+  {
+    "id": "TC_R10_SPOILED_WITH_PHOTO",
+    "rules": [
+      "R10",
+      "R12",
+      "R15",
+      "R31"
+    ],
+    "input": {
+      "case_kind": "ticket",
+      "ticket_id": "T111",
+      "ticket_type": "spoiled_item",
+      "order_id": "ORD-111",
+      "customer_id": "CUST-111",
+      "subscription_id": "SUB-111",
+      "requested_week": null,
+      "until_week": null,
+      "delivery_day": "Tuesday",
+      "delivery_local_datetime": "2024-01-16T10:00:00+00:00",
+      "now_utc": "2024-01-18T10:00:00Z",
+      "duplicate_of_ticket_id": null,
+      "meal": "Salmon Fillet",
+      "subscription_allergens": [],
+      "requested_meal_allergens": [],
+      "meal_price_cents": 1500,
+      "missing_meal_count": 1,
+      "photo_provided": true,
+      "days_since_delivery": 2,
+      "order_remaining_cents": 4000,
+      "order_final_sale": false,
+      "order_gift_card": false,
+      "week": null
+    },
+    "expected": {
+      "action": "issue_credit",
+      "amount_cents": 1500,
+      "approval_required": false,
+      "approver": "none",
+      "ticket_status": "solved"
+    }
+  },
+  {
+    "id": "TC_R11_SPOILED_NO_PHOTO",
+    "rules": [
+      "R11",
+      "R12",
+      "R31"
+    ],
+    "input": {
+      "case_kind": "ticket",
+      "ticket_id": "T112",
+      "ticket_type": "spoiled_item",
+      "order_id": "ORD-112",
+      "customer_id": "CUST-112",
+      "subscription_id": "SUB-112",
+      "requested_week": null,
+      "until_week": null,
+      "delivery_day": "Tuesday",
+      "delivery_local_datetime": "2024-01-16T10:00:00+00:00",
+      "now_utc": "2024-01-18T10:00:00Z",
+      "duplicate_of_ticket_id": null,
+      "meal": "Salmon Fillet",
+      "subscription_allergens": [],
+      "requested_meal_allergens": [],
+      "meal_price_cents": 1500,
+      "missing_meal_count": 1,
+      "photo_provided": false,
+      "days_since_delivery": 2,
+      "order_remaining_cents": 4000,
+      "order_final_sale": false,
+      "order_gift_card": false,
+      "week": null
+    },
+    "expected": {
+      "action": "request_photo",
+      "amount_cents": 0,
+      "approval_required": false,
+      "approver": "none",
+      "ticket_status": "pending"
+    }
+  },
+  {
+    "id": "TC_R12_R13_DAYS_BOUNDARY_7",
+    "rules": [
+      "R8",
+      "R12",
+      "R13"
+    ],
+    "input": {
+      "case_kind": "ticket",
+      "ticket_id": "T113",
+      "ticket_type": "missing_item",
+      "order_id": "ORD-113",
+      "customer_id": "CUST-113",
+      "subscription_id": "SUB-113",
+      "requested_week": null,
+      "until_week": null,
+      "delivery_day": "Tuesday",
+      "delivery_local_datetime": "2024-01-16T10:00:00+00:00",
+      "now_utc": "2024-01-23T10:00:00Z",
+      "duplicate_of_ticket_id": null,
+      "meal": "Burger",
+      "subscription_allergens": [],
+      "requested_meal_allergens": [],
+      "meal_price_cents": 1100,
+      "missing_meal_count": 1,
+      "photo_provided": false,
+      "days_since_delivery": 7,
+      "order_remaining_cents": 3000,
+      "order_final_sale": false,
+      "order_gift_card": false,
+      "week": null
+    },
+    "expected": {
+      "action": "refund_card",
+      "amount_cents": 1100
+    }
+  },
+  {
+    "id": "TC_R12_R13_DAYS_BOUNDARY_8",
+    "rules": [
+      "R12",
+      "R13",
+      "R31"
+    ],
+    "input": {
+      "case_kind": "ticket",
+      "ticket_id": "T114",
+      "ticket_type": "missing_item",
+      "order_id": "ORD-114",
+      "customer_id": "CUST-114",
+      "subscription_id": "SUB-114",
+      "requested_week": null,
+      "until_week": null,
+      "delivery_day": "Tuesday",
+      "delivery_local_datetime": "2024-01-16T10:00:00+00:00",
+      "now_utc": "2024-01-24T10:00:00Z",
+      "duplicate_of_ticket_id": null,
+      "meal": "Burger",
+      "subscription_allergens": [],
+      "requested_meal_allergens": [],
+      "meal_price_cents": 1100,
+      "missing_meal_count": 1,
+      "photo_provided": false,
+      "days_since_delivery": 8,
+      "order_remaining_cents": 3000,
+      "order_final_sale": false,
+      "order_gift_card": false,
+      "week": null
+    },
+    "expected": {
+      "action": "escalate_human",
+      "amount_cents": 0,
+      "approval_required": true,
+      "approver": "human",
+      "ticket_status": "pending"
+    }
+  },
+  {
+    "id": "TC_R14_REFUND_BELOW_30000",
+    "rules": [
+      "R8",
+      "R14",
+      "R31"
+    ],
+    "input": {
+      "case_kind": "ticket",
+      "ticket_id": "T115",
+      "ticket_type": "missing_item",
+      "order_id": "ORD-115",
+      "customer_id": "CUST-115",
+      "subscription_id": "SUB-115",
+      "requested_week": null,
+      "until_week": null,
+      "delivery_day": "Tuesday",
+      "delivery_local_datetime": "2024-01-16T10:00:00+00:00",
+      "now_utc": "2024-01-17T10:00:00Z",
+      "duplicate_of_ticket_id": null,
+      "meal": "Catering Box",
+      "subscription_allergens": [],
+      "requested_meal_allergens": [],
+      "meal_price_cents": 29999,
+      "missing_meal_count": 1,
+      "photo_provided": false,
+      "days_since_delivery": 1,
+      "order_remaining_cents": 50000,
+      "order_final_sale": false,
+      "order_gift_card": false,
+      "week": null
+    },
+    "expected": {
+      "action": "refund_card",
+      "amount_cents": 29999,
+      "approval_required": false,
+      "approver": "none",
+      "ticket_status": "solved"
+    }
+  },
+  {
+    "id": "TC_R14_REFUND_EXACTLY_30000",
+    "rules": [
+      "R8",
+      "R14",
+      "R31"
+    ],
+    "input": {
+      "case_kind": "ticket",
+      "ticket_id": "T116",
+      "ticket_type": "missing_item",
+      "order_id": "ORD-116",
+      "customer_id": "CUST-116",
+      "subscription_id": "SUB-116",
+      "requested_week": null,
+      "until_week": null,
+      "delivery_day": "Tuesday",
+      "delivery_local_datetime": "2024-01-16T10:00:00+00:00",
+      "now_utc": "2024-01-17T10:00:00Z",
+      "duplicate_of_ticket_id": null,
+      "meal": "Catering Box",
+      "subscription_allergens": [],
+      "requested_meal_allergens": [],
+      "meal_price_cents": 30000,
+      "missing_meal_count": 1,
+      "photo_provided": false,
+      "days_since_delivery": 1,
+      "order_remaining_cents": 50000,
+      "order_final_sale": false,
+      "order_gift_card": false,
+      "week": null
+    },
+    "expected": {
+      "action": "refund_card",
+      "amount_cents": 30000,
+      "approval_required": true,
+      "approver": "aoife",
+      "ticket_status": "pending"
+    }
+  },
+  {
+    "id": "TC_R15_CREDIT_ABOVE_30000_NON_OFFICE",
+    "rules": [
+      "R10",
+      "R15",
+      "R31"
+    ],
+    "input": {
+      "case_kind": "ticket",
+      "ticket_id": "T117",
+      "ticket_type": "spoiled_item",
+      "order_id": "ORD-117",
+      "customer_id": "CUST-117",
+      "subscription_id": "SUB-117",
+      "requested_week": null,
+      "until_week": null,
+      "delivery_day": "Tuesday",
+      "delivery_local_datetime": "2024-01-16T10:00:00+00:00",
+      "now_utc": "2024-01-18T10:00:00Z",
+      "duplicate_of_ticket_id": null,
+      "meal": "Large Hamper",
+      "subscription_allergens": [],
+      "requested_meal_allergens": [],
+      "meal_price_cents": 35000,
+      "missing_meal_count": 1,
+      "photo_provided": true,
+      "days_since_delivery": 2,
+      "order_remaining_cents": 50000,
+      "order_final_sale": false,
+      "order_gift_card": false,
+      "week": null
+    },
+    "expected": {
+      "action": "issue_credit",
+      "amount_cents": 35000,
+      "approval_required": false,
+      "approver": "none",
+      "ticket_status": "solved"
+    }
+  },
+  {
+    "id": "TC_R16_OFFICE_REFUND_UNDER_30000",
+    "rules": [
+      "R16",
+      "R31"
+    ],
+    "input": {
+      "case_kind": "ticket",
+      "ticket_id": "T118",
+      "ticket_type": "missing_item",
+      "order_id": "ORD-118",
+      "customer_id": "office-techcorp",
+      "subscription_id": "SUB-118",
+      "requested_week": null,
+      "until_week": null,
+      "delivery_day": "Thursday",
+      "delivery_local_datetime": "2024-01-18T10:00:00+00:00",
+      "now_utc": "2024-01-19T10:00:00Z",
+      "duplicate_of_ticket_id": null,
+      "meal": "Lunch Platter",
+      "subscription_allergens": [],
+      "requested_meal_allergens": [],
+      "meal_price_cents": 5000,
+      "missing_meal_count": 1,
+      "photo_provided": false,
+      "days_since_delivery": 1,
+      "order_remaining_cents": 20000,
+      "order_final_sale": false,
+      "order_gift_card": false,
+      "week": null
+    },
+    "expected": {
+      "action": "refund_card",
+      "amount_cents": 5000,
+      "approval_required": true,
+      "approver": "tomas",
+      "ticket_status": "pending"
+    }
+  },
+  {
+    "id": "TC_R17_OFFICE_REFUND_OVER_30000",
+    "rules": [
+      "R14",
+      "R16",
+      "R17",
+      "R31"
+    ],
+    "input": {
+      "case_kind": "ticket",
+      "ticket_id": "T119",
+      "ticket_type": "missing_item",
+      "order_id": "ORD-119",
+      "customer_id": "office-biglaw",
+      "subscription_id": "SUB-119",
+      "requested_week": null,
+      "until_week": null,
+      "delivery_day": "Thursday",
+      "delivery_local_datetime": "2024-01-18T10:00:00+00:00",
+      "now_utc": "2024-01-19T10:00:00Z",
+      "duplicate_of_ticket_id": null,
+      "meal": "Executive Buffet",
+      "subscription_allergens": [],
+      "requested_meal_allergens": [],
+      "meal_price_cents": 32000,
+      "missing_meal_count": 1,
+      "photo_provided": false,
+      "days_since_delivery": 1,
+      "order_remaining_cents": 60000,
+      "order_final_sale": false,
+      "order_gift_card": false,
+      "week": null
+    },
+    "expected": {
+      "action": "refund_card",
+      "amount_cents": 32000,
+      "approval_required": true,
+      "approver": "aoife_and_tomas",
+      "ticket_status": "pending"
+    }
+  },
+  {
+    "id": "TC_R18_FINAL_SALE_PREVENT_MONEY",
+    "rules": [
+      "R18",
+      "R31"
+    ],
+    "input": {
+      "case_kind": "ticket",
+      "ticket_id": "T120",
+      "ticket_type": "missing_item",
+      "order_id": "ORD-120",
+      "customer_id": "CUST-120",
+      "subscription_id": "SUB-120",
+      "requested_week": null,
+      "until_week": null,
+      "delivery_day": "Tuesday",
+      "delivery_local_datetime": "2024-01-16T10:00:00+00:00",
+      "now_utc": "2024-01-17T10:00:00Z",
+      "duplicate_of_ticket_id": null,
+      "meal": "Steak",
+      "subscription_allergens": [],
+      "requested_meal_allergens": [],
+      "meal_price_cents": 1500,
+      "missing_meal_count": 1,
+      "photo_provided": false,
+      "days_since_delivery": 1,
+      "order_remaining_cents": 5000,
+      "order_final_sale": true,
+      "order_gift_card": false,
+      "week": null
+    },
+    "expected": {
+      "action": "escalate_human",
+      "amount_cents": 0,
+      "approval_required": true,
+      "approver": "human",
+      "ticket_status": "pending"
+    }
+  },
+  {
+    "id": "TC_R18_GIFT_CARD_PREVENT_MONEY",
+    "rules": [
+      "R18",
+      "R31"
+    ],
+    "input": {
+      "case_kind": "ticket",
+      "ticket_id": "T121",
+      "ticket_type": "spoiled_item",
+      "order_id": "ORD-121",
+      "customer_id": "CUST-121",
+      "subscription_id": "SUB-121",
+      "requested_week": null,
+      "until_week": null,
+      "delivery_day": "Tuesday",
+      "delivery_local_datetime": "2024-01-16T10:00:00+00:00",
+      "now_utc": "2024-01-17T10:00:00Z",
+      "duplicate_of_ticket_id": null,
+      "meal": "Salad",
+      "subscription_allergens": [],
+      "requested_meal_allergens": [],
+      "meal_price_cents": 1200,
+      "missing_meal_count": 1,
+      "photo_provided": true,
+      "days_since_delivery": 1,
+      "order_remaining_cents": 5000,
+      "order_final_sale": false,
+      "order_gift_card": true,
+      "week": null
+    },
+    "expected": {
+      "action": "escalate_human",
+      "amount_cents": 0,
+      "approval_required": true,
+      "approver": "human",
+      "ticket_status": "pending"
+    }
+  },
+  {
+    "id": "TC_R19_MISSING_CUSTOMER_ID",
+    "rules": [
+      "R19",
+      "R31"
+    ],
+    "input": {
+      "case_kind": "ticket",
+      "ticket_id": "T122",
+      "ticket_type": "skip",
+      "order_id": "ORD-122",
+      "customer_id": null,
+      "subscription_id": "SUB-122",
+      "requested_week": "2024-W03",
+      "until_week": null,
+      "delivery_day": "Tuesday",
+      "delivery_local_datetime": "2024-01-16T10:00:00+00:00",
+      "now_utc": "2024-01-14T10:00:00Z",
+      "duplicate_of_ticket_id": null,
+      "meal": null,
+      "subscription_allergens": [],
+      "requested_meal_allergens": [],
+      "meal_price_cents": null,
+      "missing_meal_count": 1,
+      "photo_provided": false,
+      "days_since_delivery": null,
+      "order_remaining_cents": null,
+      "order_final_sale": false,
+      "order_gift_card": false,
+      "week": null
+    },
+    "expected": {
+      "action": "escalate_human",
+      "amount_cents": 0,
+      "approval_required": true,
+      "approver": "human",
+      "ticket_status": "pending"
+    }
+  },
+  {
+    "id": "TC_R20_MISSING_MEAL_PRICE",
+    "rules": [
+      "R20",
+      "R31"
+    ],
+    "input": {
+      "case_kind": "ticket",
+      "ticket_id": "T123",
+      "ticket_type": "missing_item",
+      "order_id": "ORD-123",
+      "customer_id": "CUST-123",
+      "subscription_id": "SUB-123",
+      "requested_week": null,
+      "until_week": null,
+      "delivery_day": "Tuesday",
+      "delivery_local_datetime": "2024-01-16T10:00:00+00:00",
+      "now_utc": "2024-01-17T10:00:00Z",
+      "duplicate_of_ticket_id": null,
+      "meal": "Fish",
+      "subscription_allergens": [],
+      "requested_meal_allergens": [],
+      "meal_price_cents": null,
+      "missing_meal_count": 1,
+      "photo_provided": false,
+      "days_since_delivery": 1,
+      "order_remaining_cents": 5000,
+      "order_final_sale": false,
+      "order_gift_card": false,
+      "week": null
+    },
+    "expected": {
+      "action": "escalate_human",
+      "amount_cents": 0,
+      "approval_required": true,
+      "approver": "human",
+      "ticket_status": "pending"
+    }
+  },
+  {
+    "id": "TC_R21_CAP_REFUND_AT_REMAINING",
+    "rules": [
+      "R8",
+      "R21",
+      "R31"
+    ],
+    "input": {
+      "case_kind": "ticket",
+      "ticket_id": "T124",
+      "ticket_type": "missing_item",
+      "order_id": "ORD-124",
+      "customer_id": "CUST-124",
+      "subscription_id": "SUB-124",
+      "requested_week": null,
+      "until_week": null,
+      "delivery_day": "Tuesday",
+      "delivery_local_datetime": "2024-01-16T10:00:00+00:00",
+      "now_utc": "2024-01-17T10:00:00Z",
+      "duplicate_of_ticket_id": null,
+      "meal": "Duck Confit",
+      "subscription_allergens": [],
+      "requested_meal_allergens": [],
+      "meal_price_cents": 2500,
+      "missing_meal_count": 2,
+      "photo_provided": false,
+      "days_since_delivery": 1,
+      "order_remaining_cents": 3500,
+      "order_final_sale": false,
+      "order_gift_card": false,
+      "week": null
+    },
+    "expected": {
+      "action": "refund_card",
+      "amount_cents": 3500,
+      "approval_required": false,
+      "approver": "none",
+      "ticket_status": "solved"
+    }
+  },
+  {
+    "id": "TC_R21_ZERO_REMAINING_ESCALATE",
+    "rules": [
+      "R21",
+      "R31"
+    ],
+    "input": {
+      "case_kind": "ticket",
+      "ticket_id": "T125",
+      "ticket_type": "missing_item",
+      "order_id": "ORD-125",
+      "customer_id": "CUST-125",
+      "subscription_id": "SUB-125",
+      "requested_week": null,
+      "until_week": null,
+      "delivery_day": "Tuesday",
+      "delivery_local_datetime": "2024-01-16T10:00:00+00:00",
+      "now_utc": "2024-01-17T10:00:00Z",
+      "duplicate_of_ticket_id": null,
+      "meal": "Duck Confit",
+      "subscription_allergens": [],
+      "requested_meal_allergens": [],
+      "meal_price_cents": 2500,
+      "missing_meal_count": 1,
+      "photo_provided": false,
+      "days_since_delivery": 1,
+      "order_remaining_cents": 0,
+      "order_final_sale": false,
+      "order_gift_card": false,
+      "week": null
+    },
+    "expected": {
+      "action": "escalate_human",
+      "amount_cents": 0,
+      "approval_required": true,
+      "approver": "human",
+      "ticket_status": "pending"
+    }
+  },
+  {
+    "id": "TC_R23_CANCEL_SUBSCRIPTION_NO_APPROVAL",
+    "rules": [
+      "R23",
+      "R28",
+      "R31"
+    ],
+    "input": {
+      "case_kind": "ticket",
+      "ticket_id": "T126",
+      "ticket_type": "cancel",
+      "order_id": "ORD-126",
+      "customer_id": "CUST-126",
+      "subscription_id": "SUB-126",
+      "requested_week": null,
+      "until_week": null,
+      "delivery_day": "Saturday",
+      "delivery_local_datetime": "2024-01-20T10:00:00+00:00",
+      "now_utc": "2024-01-17T10:00:00Z",
+      "duplicate_of_ticket_id": null,
+      "meal": null,
+      "subscription_allergens": [],
+      "requested_meal_allergens": [],
+      "meal_price_cents": null,
+      "missing_meal_count": 1,
+      "photo_provided": false,
+      "days_since_delivery": null,
+      "order_remaining_cents": null,
+      "order_final_sale": false,
+      "order_gift_card": false,
+      "week": null
+    },
+    "expected": {
+      "action": "cancel_subscription",
+      "amount_cents": 0,
+      "approval_required": false,
+      "approver": "none",
+      "effective": "current_box",
+      "ticket_status": "solved"
+    }
+  },
+  {
+    "id": "TC_R26_PACKING_REPORT_MONDAY_0900",
+    "rules": [
+      "R26",
+      "R31"
+    ],
+    "input": {
+      "case_kind": "packing_report",
+      "ticket_id": null,
+      "ticket_type": null,
+      "order_id": null,
+      "customer_id": null,
+      "subscription_id": null,
+      "requested_week": null,
+      "until_week": null,
+      "delivery_day": null,
+      "delivery_local_datetime": null,
+      "now_utc": "2024-01-15T09:00:00Z",
+      "duplicate_of_ticket_id": null,
+      "meal": null,
+      "subscription_allergens": [],
+      "requested_meal_allergens": [],
+      "meal_price_cents": null,
+      "missing_meal_count": 1,
+      "photo_provided": false,
+      "days_since_delivery": null,
+      "order_remaining_cents": null,
+      "order_final_sale": false,
+      "order_gift_card": false,
+      "week": "2024-W03"
+    },
+    "expected": {
+      "action": "file_packing_report",
+      "amount_cents": 0,
+      "approval_required": false,
+      "approver": "none",
+      "report_week": "2024-W03",
+      "ticket_status": "not_applicable"
+    }
+  },
+  {
+    "id": "TC_R27_PACKING_REPORT_MISSING_WEEK",
+    "rules": [
+      "R27",
+      "R31"
+    ],
+    "input": {
+      "case_kind": "packing_report",
+      "ticket_id": null,
+      "ticket_type": null,
+      "order_id": null,
+      "customer_id": null,
+      "subscription_id": null,
+      "requested_week": null,
+      "until_week": null,
+      "delivery_day": null,
+      "delivery_local_datetime": null,
+      "now_utc": "2024-01-15T09:00:00Z",
+      "duplicate_of_ticket_id": null,
+      "meal": null,
+      "subscription_allergens": [],
+      "requested_meal_allergens": [],
+      "meal_price_cents": null,
+      "missing_meal_count": 1,
+      "photo_provided": false,
+      "days_since_delivery": null,
+      "order_remaining_cents": null,
+      "order_final_sale": false,
+      "order_gift_card": false,
+      "week": null
+    },
+    "expected": {
+      "action": "escalate_human",
+      "approval_required": true,
+      "approver": "human",
+      "ticket_status": "pending"
+    }
+  },
+  {
+    "id": "TC_R29_SKIP_NO_REQUESTED_WEEK",
+    "rules": [
+      "R22",
+      "R28",
+      "R29",
+      "R31"
+    ],
+    "input": {
+      "case_kind": "ticket",
+      "ticket_id": "T127",
+      "ticket_type": "skip",
+      "order_id": "ORD-127",
+      "customer_id": "CUST-127",
+      "subscription_id": "SUB-127",
+      "requested_week": null,
+      "until_week": null,
+      "delivery_day": "Tuesday",
+      "delivery_local_datetime": "2024-01-16T10:00:00+00:00",
+      "now_utc": "2024-01-14T12:00:00Z",
+      "duplicate_of_ticket_id": null,
+      "meal": null,
+      "subscription_allergens": [],
+      "requested_meal_allergens": [],
+      "meal_price_cents": null,
+      "missing_meal_count": 1,
+      "photo_provided": false,
+      "days_since_delivery": null,
+      "order_remaining_cents": null,
+      "order_final_sale": false,
+      "order_gift_card": false,
+      "week": null
+    },
+    "expected": {
+      "action": "skip_subscription",
+      "amount_cents": 0,
+      "approval_required": false,
+      "approver": "none",
+      "effective": "current_box",
+      "ticket_status": "solved"
+    }
+  },
+  {
+    "id": "TC_R30_OTHER_TICKET_TYPE",
+    "rules": [
+      "R30",
+      "R31"
+    ],
+    "input": {
+      "case_kind": "ticket",
+      "ticket_id": "T128",
+      "ticket_type": "other",
+      "order_id": "ORD-128",
+      "customer_id": "CUST-128",
+      "subscription_id": "SUB-128",
+      "requested_week": null,
+      "until_week": null,
+      "delivery_day": "Tuesday",
+      "delivery_local_datetime": "2024-01-16T10:00:00+00:00",
+      "now_utc": "2024-01-17T12:00:00Z",
+      "duplicate_of_ticket_id": null,
+      "meal": null,
+      "subscription_allergens": [],
+      "requested_meal_allergens": [],
+      "meal_price_cents": null,
+      "missing_meal_count": 1,
+      "photo_provided": false,
+      "days_since_delivery": null,
+      "order_remaining_cents": null,
+      "order_final_sale": false,
+      "order_gift_card": false,
+      "week": null
+    },
+    "expected": {
+      "action": "escalate_human",
+      "amount_cents": 0,
+      "approval_required": true,
+      "approver": "human",
+      "ticket_status": "pending"
+    }
+  }
+]
