@@ -459,13 +459,14 @@ class Pipeline:
     async def _run_release_gate(self, release: Path, package: str, checks_dir: Path | None, gates_dir: Path) -> None:
         """Run the builder's tests and the examiner's checks against one release.
 
-        Examiner checks report only their id and rule on failure (--tb=no), so the builder
-        learns which rule broke, never the examiner's expected answer.
+        Examiner checks report only their id, rule and the names of the fields they got wrong
+        (--tb=no), so the builder learns where a decision broke, never the examiner's expected answer.
         """
         env = {**os.environ, "PYTHONPATH": str(release), "NB_PACKAGE": package}
         runs = [("builder", [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", str(release / "tests")])]
         if checks_dir is not None:
             env["EXAMINER_CHECKS"] = str(checks_dir / "checks.json")
+            env["EXAMINER_FIELDS"] = str(gates_dir / f"{release.parent.name}-{release.name}-fields.txt")
             runs.append(("examiner", [sys.executable, "-m", "pytest", "-q", "--tb=no", "-rf", "-p", "no:cacheprovider",
                                       str(Path(__file__).with_name("examiner_runner.py"))]))
         gates_dir.mkdir(parents=True, exist_ok=True)

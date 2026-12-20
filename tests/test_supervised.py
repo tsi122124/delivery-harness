@@ -179,3 +179,25 @@ def test_examiner_rejects_malformed_checks():
     with pytest.raises(ValueError):
         examiner.parse_checks(json.dumps([{"id": "X01", "rules": [], "input": {}, "expected": {}}] * 2))
     assert examiner.parse_checks(json.dumps([{"id": "X01", "rules": ["R1"], "input": {}, "expected": {}}]))
+
+
+def test_a_failed_examiner_check_names_its_wrong_fields_but_never_their_values(tmp_path):
+    release = tmp_path / "releases" / "1.0.0" / "try-1"
+    (release / "pkg").mkdir(parents=True)
+    (release / "pkg" / "__init__.py").write_text("", encoding="utf-8")
+    (release / "pkg" / "rules.py").write_text(
+        "def decide(case):\n    return {'action': 'refund', 'approval_needed': False}\n", encoding="utf-8")
+    (release / "tests").mkdir()
+    (release / "tests" / "test_rules.py").write_text("def test_ok():\n    assert True\n", encoding="utf-8")
+    checks = tmp_path / "checks"
+    checks.mkdir()
+    (checks / "checks.json").write_text(json.dumps([
+        {"id": "TC1", "rules": ["R11"], "input": {}, "expected": {"action": "refund", "approval_needed": True}},
+        {"id": "TC2", "rules": ["R1"], "input": {}, "expected": {"action": "refund"}}]), encoding="utf-8")
+    gates = tmp_path / "gates"
+
+    with pytest.raises(RuntimeError, match="TC1-R11"):
+        asyncio.run(Pipeline(Store(tmp_path / "t.db"))._run_release_gate(release, "pkg", checks, gates))
+    report = (gates / "1.0.0-try-1-fields.txt").read_text(encoding="utf-8")
+    assert report.splitlines()[1:] == ["TC1: approval_needed"]  # TC2 passed, so it is not listed
+    assert "True" not in report and "True" not in (gates / "1.0.0-try-1-examiner.txt").read_text(encoding="utf-8")
