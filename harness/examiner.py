@@ -1,7 +1,7 @@
 """The examiner: a second model writes the release checks from the mold alone.
 
-The builder (Claude Code) writes the app and its own tests. The examiner (a Gemini model)
-never sees the code. It gets the mold's rules and its decision interface, and writes check
+The builder (harness-builder, or a person-steered harness) writes the app and its own tests.
+The examiner (Gemini 3.8 Flash, then GPT 6.1 Terra, as routing.json orders them) never sees the code. It gets the mold's rules and its decision interface, and writes check
 cases with the decision it expects. The cases are saved in the run's folder under
 checks/<version>/, outside the product repo the builder works in, and the gate reports a
 failed case only by its id and rule (examiner_runner.py), never by its expected answer.
